@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relay · Lead research</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="dashboard">
+    <aside class="sidebar" aria-label="Workspace">
+      <div class="brand"><span aria-hidden="true">✦</span> relay</div>
+      <button class="light new-chat" id="new-chat">New conversation</button>
+
+      <label class="search">
+        <span aria-hidden="true">⌕</span>
+        <input id="chat-search" type="search" placeholder="Search chats"
+               aria-label="Search saved chats">
+        <kbd>⌘ K</kbd>
+      </label>
+
+      <dl class="counts">
+        <div><dt>Conversations</dt><dd>12</dd></div>
+        <div><dt>Lead library</dt><dd>36</dd></div>
+        <div><dt>Follow-ups</dt><dd>02</dd></div>
+      </dl>
+
+      <section class="saved" aria-label="Saved chats">
+        <p class="eyebrow">Saved chats</p>
+        <button class="chat selected" aria-current="true">
+          SaaS founders in New York<small>Today · 3 leads</small>
+        </button>
+        <button class="chat">Q1 outbound strategy<small>Yesterday</small></button>
+        <button class="chat">Warm intro to Linear<small>Yesterday</small></button>
+        <button class="chat">Agencies hiring in London<small>Dec 15</small></button>
+        <button class="chat">Series A decision makers<small>Dec 14</small></button>
+        <p id="no-chats" class="muted" hidden>No matching chats.</p>
+      </section>
+
+      <div class="sidebar-bottom">
+        <div class="card tagline">
+          A little less busywork.<small>A lot more connection.</small>
+        </div>
+        <div class="profile">
+          <span class="avatar" aria-hidden="true">JD</span>
+          <div>Jamie Davis<small>Personal workspace</small></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <span>Lead research</span>
+        <div class="top-actions">
+          <span class="muted" id="save-status" role="status">Auto-saved</span>
+          <button id="share">Share chat</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <p class="eyebrow">Your pipeline, in progress</p>
+        <h1>Find your next customer.</h1>
+        <p class="muted" id="chat-context">SaaS founders in New York / Dec 17</p>
+
+        <section id="demo-thread" aria-label="Research conversation">
+          <p class="bubble">
+            Find 3 NYC-based SaaS companies with 20–100 employees.
+            Prioritize recent funding and draft a warm follow-up.
+          </p>
+
+          <div class="agent">
+            <span aria-hidden="true">✦</span> relay
+            <small>/ research complete</small>
+          </div>
+          <p>Three companies worth a conversation. Each matches your brief and
+            has a recent signal to make your outreach relevant.</p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">Company / Contact</th>
+                    <th scope="col">Why now</th><th scope="col">Fit</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Northstar</strong><small>Maya Chen · Co-founder</small></td>
+                  <td>Raised $8M Series A<small>42 employees · New York</small></td>
+                  <td><span class="badge">High</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Layerwork</strong><small>Alex Rivera · CEO</small></td>
+                  <td>Expanding sales team<small>68 employees · Brooklyn</small></td>
+                  <td><span class="badge">High</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Metricly</strong><small>Sam Park · Founder</small></td>
+                  <td>Launched a new product<small>31 employees · New York</small></td>
+                  <td><span class="badge">High</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="verified">
+            <span>✓ &nbsp;3/3 company profiles verified</span>
+            <button id="view-evidence" class="text-button">View evidence</button>
+          </div>
+          <p>I can draft a personalized opener for each founder, or narrow this
+            list by industry. Where should we start?</p>
+          <div class="action-row">
+            <button data-panel="openers">Draft 3 openers</button>
+            <button id="refine">Refine this list</button>
+          </div>
+        </section>
+
+        <div id="messages" aria-live="polite"></div>
+        <form id="composer" class="composer">
+          <textarea id="message" aria-label="Message Relay"
+                    placeholder="Ask relay to find, verify, or follow up…" rows="1" required></textarea>
+          <div class="compose-actions">
+            <button type="button" id="mode" class="text-button" aria-pressed="true">
+              <span aria-hidden="true">＋</span> <span id="mode-label">Research mode</span>
+            </button>
+            <button class="light send" type="submit" aria-label="Send message">↑</button>
+          </div>
+        </form>
+        <p class="disclaimer">You’re in control. Nothing is sent without your approval.</p>
+      </div>
+    </main>
+
+    <aside class="rightbar" aria-label="Your next moves">
+      <header class="topbar">Your next moves</header>
+      <div class="right-content">
+        <div class="section-label"><span class="eyebrow">Follow-ups</span>
+          <span class="badge">02</span></div>
+
+        <article class="card follow-up">
+          <p class="eyebrow">Today · 2:00 PM</p>
+          <h2>Reconnect with Maya</h2>
+          <p class="muted">Share a short note about Northstar’s recent funding.</p>
+          <button data-panel="maya">Review draft</button>
+        </article>
+
+        <article class="card follow-up">
+          <p class="eyebrow">Tomorrow · 9:00 AM</p>
+          <h2>Check in with Alex</h2>
+          <p class="muted">Follow up on your introduction from Monday.</p>
+          <button data-panel="alex">Prepare follow-up</button>
+        </article>
+
+        <button class="wide" data-panel="followups">View all follow-ups</button>
+
+        <section class="evidence" id="evidence" tabindex="-1">
+          <p class="eyebrow">✓ &nbsp;Answer verification</p>
+          <h2>Trust the answer.<br>Check the evidence.</h2>
+          <p class="muted">Company details cross-checked against 3 public sources.</p>
+          <ul>
+            <li><div>Company websites<small>Team size &amp; location</small></div><small>Verified</small></li>
+            <li><div>Crunchbase<small>Funding announcements</small></div><small>Verified</small></li>
+            <li><div>LinkedIn<small>Roles &amp; hiring signals</small></div><small>Verified</small></li>
+          </ul>
+          <footer class="muted">
+            <p>Checked today at 9:42 AM</p>
+            <p>Contact emails need a final check before sending.</p>
+          </footer>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <dialog id="preview" aria-labelledby="preview-title">
+    <h2 id="preview-title"></h2>
+    <p id="preview-body"></p>
+    <form method="dialog"><button class="light">Close</button></form>
+  </dialog>
+</body>
+</html>
