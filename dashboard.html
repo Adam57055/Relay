@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketify AI | Outreach Overview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #11171c;
+    --sky: #a7defc;
+    --hero: #d7efff;
+    --canvas: #eff8fe;
+    --paper: #fbfdff;
+    --line: #c7ddeb;
+    --muted: #486176;
+    --blue: #175981;
+    --rust: #8d3b26;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--canvas);
+    font: 13px/1.5 "Roboto Mono", monospace;
+  }
+  button, select { font: inherit; color: inherit; }
+  button, select { cursor: pointer; }
+  :focus-visible { outline: 2px solid #247eac; outline-offset: 3px; }
+  h1, h2, p { margin: 0; }
+
+  .app {
+    display: grid;
+    grid-template-columns: 224px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+  aside {
+    background: var(--ink);
+    color: #f7fbff;
+    padding: 24px 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 17px; letter-spacing: -.55px; }
+  .mark {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    background: var(--sky);
+    color: var(--ink);
+    border-radius: 7px;
+    font-size: 18px;
+  }
+  .workspace, .demo {
+    border: 1px solid #313f4b;
+    background: #1d2731;
+    border-radius: 8px;
+    padding: 11px 12px;
+  }
+  .demo { margin-top: auto; color: #a9bac9; font-size: 11px; }
+  .demo b { color: var(--sky); }
+  .side-label, .eyebrow {
+    display: block;
+    font-weight: 700;
+    font-size: 10px;
+    letter-spacing: .1em;
+  }
+  .side-label { color: #a9bac9; margin-bottom: 4px; }
+  nav { display: grid; gap: 5px; }
+  nav .side-label { padding-left: 12px; }
+  nav button {
+    text-align: left;
+    border: 0;
+    background: transparent;
+    color: #d6e3eb;
+    border-radius: 7px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  nav button:hover { background: #263746; }
+  nav button[aria-pressed="true"] { background: var(--sky); color: var(--ink); font-weight: 700; }
+  nav :focus-visible { outline-color: var(--sky); }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 32px;
+    background: #f8fcff;
+    border-bottom: 1px solid #dcecf5;
+    color: var(--muted);
+  }
+  .topbar b { color: var(--ink); }
+  select { border: 1px solid var(--line); border-radius: 7px; background: white; padding: 7px 10px; }
+  .sections { display: grid; gap: 20px; padding: 24px 32px 28px; }
+  .hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 24px 26px;
+    background: var(--hero);
+    border: 1px solid #bcdcef;
+    border-radius: 12px;
+  }
+  .eyebrow { color: var(--muted); margin-bottom: 4px; }
+  h1 { font-size: clamp(28px, 4vw, 41px); line-height: 1.16; letter-spacing: -.055em; margin: 6px 0 9px; }
+  h2 { font-size: 20px; line-height: 1.35; letter-spacing: -.04em; }
+  .hero p { color: var(--muted); }
+  .signal {
+    flex: 0 0 288px;
+    color: #b1c4d2;
+    background: var(--ink);
+    border-radius: 8px;
+    padding: 11px 13px;
+  }
+  .signal figcaption { display: flex; justify-content: space-between; gap: 10px; font-size: 9px; margin-bottom: 10px; }
+  .signal b { color: var(--sky); }
+  figure { margin: 0; }
+  svg { display: block; max-width: 100%; }
+
+  .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .metric, .panel {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--paper);
+  }
+  .metric { padding: 13px 15px; }
+  .metric-title { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+  .tile { display: grid; flex: 0 0 26px; place-items: center; height: 26px; background: var(--hero); color: var(--blue); border-radius: 6px; font-weight: 700; }
+  .metric strong { display: block; font-size: 33px; line-height: 1.25; letter-spacing: -.055em; margin: 7px 0; }
+  .hint { color: var(--muted); font-size: 11px; }
+  .urgent .tile, .overdue { color: var(--rust) !important; background: #fbece5 !important; }
+  .urgent .hint { color: var(--rust); }
+
+  .middle { display: grid; grid-template-columns: minmax(0, 1fr) minmax(290px, 360px); gap: 20px; }
+  .panel-inner { padding: 17px 18px; }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+  .legend { display: flex; gap: 12px; color: var(--muted); font-size: 10px; }
+  .legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 2px; background: #247eac; }
+  .legend span:last-child::before { background: #172630; }
+  #activity { width: 100%; height: 212px; margin-top: 9px; }
+  #activity text { fill: var(--muted); font: 10px "Roboto Mono", monospace; }
+  .queue { display: grid; gap: 7px; margin: 13px 0; }
+  .queue button {
+    display: grid;
+    grid-template-columns: 26px 1fr auto;
+    gap: 9px;
+    align-items: center;
+    width: 100%;
+    padding: 8px 9px;
+    text-align: left;
+    background: var(--canvas);
+    border: 1px solid #d8e9f3;
+    border-radius: 7px;
+  }
+  .queue small { display: block; color: var(--muted); font-size: 10px; margin-top: 2px; }
+  .arrow { color: var(--blue); }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    padding: 3px;
+    background: var(--canvas);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+  }
+  .filters button { background: transparent; color: var(--muted); border: 0; border-radius: 5px; padding: 6px 10px; font-size: 11px; }
+  .filters button[aria-pressed="true"] { background: var(--ink); color: white; }
+  .filters button:hover:not([aria-pressed="true"]), .queue button:hover { background: var(--hero); }
+
+  .table-wrap { overflow-x: auto; border-radius: 0 0 11px 11px; }
+  table { width: 100%; min-width: 670px; border-collapse: collapse; text-align: left; font-size: 12px; }
+  th, td { padding: 9px 18px; }
+  thead { background: var(--canvas); color: var(--muted); font-size: 10px; letter-spacing: .06em; }
+  tbody tr + tr { border-top: 1px solid #d5e7f1; }
+  tbody th { font-weight: 700; }
+  td { color: var(--muted); }
+  .badge { display: inline-block; white-space: nowrap; padding: 3px 8px; border-radius: 5px; background: #eaf5fc; color: var(--blue); font-size: 11px; }
+  .action { border: 0; background: transparent; padding: 2px 0; color: var(--blue); font-weight: 700; text-align: left; }
+  .action:hover { text-decoration: underline; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  dialog { width: min(460px, calc(100% - 32px)); padding: 23px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--paper); }
+  dialog::backdrop { background: #11171c99; }
+  dialog p { margin: 10px 0; color: var(--muted); }
+  .close { border: 0; border-radius: 6px; background: var(--ink); color: white; padding: 7px 12px; margin-top: 8px; }
+
+  @media (max-width: 1120px) {
+    .app { grid-template-columns: 190px minmax(0, 1fr); }
+    .sections, .topbar { padding-left: 20px; padding-right: 20px; }
+    .middle { grid-template-columns: 1fr; }
+    .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .signal { flex-basis: 235px; }
+  }
+  @media (max-width: 760px) {
+    .app { display: block; }
+    aside { padding: 14px 16px; gap: 12px; }
+    aside .workspace, aside .demo, nav .side-label { display: none; }
+    nav { display: flex; flex-wrap: wrap; }
+    nav button { padding: 7px 9px; }
+    .hero { flex-direction: column; align-items: stretch; }
+    .signal { flex-basis: auto; }
+    .signal svg { width: 100%; height: 54px; }
+    .sections, .topbar { padding-left: 14px; padding-right: 14px; }
+    .metric { padding: 11px; }
+    .metric-title { font-size: 11px; }
+  }
+  /* Marketify AI: black and orange theme */
+:root {
+  color-scheme: dark;
+  --ink: #faf0e7;
+  --sky: #ff873d;
+  --hero: #241914;
+  --canvas: #100f0e;
+  --paper: #191715;
+  --line: #38312c;
+  --muted: #bdb1a8;
+  --blue: #ffaa75;
+  --rust: #ffa486;
+}
+
+aside { background: #0c0b0b; color: #fff5ec; }
+.workspace, .demo { background: #1b1816; border-color: #39302a; }
+.demo, .side-label { color: var(--muted); }
+nav button { color: #e5d9d0; }
+nav button:hover { background: #302017; }
+.topbar { background: #141312; border-color: var(--line); }
+select { background: #1c1917; }
+
+.hero { border-color: #573420; }
+.hero .eyebrow { color: var(--blue); }
+.signal { background: #100e0c; color: #beb1a7; }
+.signal b { color: var(--sky); }
+
+.tile { background: #302017; }
+.urgent .tile, .overdue { background: #3c2118 !important; }
+.queue button, .filters, thead { background: #1c1917; }
+.queue button { border-color: #392d26; }
+tbody tr + tr { border-color: #352d28; }
+.badge { background: #28211d; }
+
+.mark,
+nav button[aria-pressed="true"],
+.filters button[aria-pressed="true"],
+.close {
+  background: var(--sky);
+  color: #190d06;
+}
+
+:focus-visible { outline-color: var(--sky); }
+
+.legend span::before { background: var(--sky); }
+.legend span:last-child::before { background: #c9b8ab; }
+
+.signal pattern path { stroke: #3a2b23; }
+.signal svg > path { stroke: var(--sky); }
+.signal circle { fill: var(--sky); }
+#activity line { stroke: #352d28; }
+#activity polygon { fill: #2e2018; }
+#activity polyline { stroke: var(--sky); }
+#activity polyline[stroke-dasharray] { stroke: #c9b8ab; }
+#activity circle { fill: var(--paper); stroke: var(--sky); }
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><span class="mark" aria-hidden="true">✦</span><b>Marketify AI</b></div>
+    <div class="workspace"><span class="side-label">WORKSPACE</span>Outreach team</div>
+    <nav aria-label="Workspace views">
+      <span class="side-label">WORKSPACE VIEWS</span>
+      <button type="button" data-filter="all"><span aria-hidden="true">⊞</span> Overview</button>
+      <button type="button" data-filter="leads"><span aria-hidden="true">◎</span> Active leads</button>
+      <button type="button" data-filter="replies"><span aria-hidden="true">↩</span> Replies</button>
+      <button type="button" data-filter="overdue"><span aria-hidden="true">◷</span> Follow-ups</button>
+      <button type="button" data-filter="collabs"><span aria-hidden="true">◇</span> Collaborations</button>
+    </nav>
+    <div class="demo"><b>● DEMO WORKSPACE</b><br>Sample data only</div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <span>Workspace / <b>Overview</b></span>
+      <label><span class="sr-only">Activity date range</span>
+        <select id="range">
+          <option value="7">Last 7 days</option>
+          <option value="14">Last 14 days</option>
+        </select>
+      </label>
+    </header>
+    <div class="sections">
+      <section class="hero" aria-labelledby="title">
+        <div>
+          <span class="eyebrow">✦ 01 / CAMPAIGN BRIEFING</span>
+          <h1 id="title">Outreach overview.</h1>
+          <p>Track conversations, follow-ups and partnership opportunities.</p>
+        </div>
+        <figure class="signal">
+          <figcaption><span>FIG. 01 / AGENT SIGNAL</span><b>● ONLINE</b></figcaption>
+          <svg viewBox="0 0 262 54" width="262" height="54" aria-hidden="true">
+            <defs>
+              <pattern id="grid" width="29" height="18" patternUnits="userSpaceOnUse">
+                <path d="M29 0H0V18" fill="none" stroke="#40515f"/>
+              </pattern>
+            </defs>
+            <rect width="262" height="54" fill="url(#grid)"/>
+            <path d="M4 46H32L49 32H82L100 39L127 21H149L171 27L193 10H218L240 5H257"
+                  fill="none" stroke="#a7defc" stroke-width="2"/>
+            <circle cx="257" cy="5" r="3" fill="#a7defc"/>
+          </svg>
+        </figure>
+      </section>
+
+      <section class="metrics" aria-label="Outreach metrics">
+        <article class="metric">
+          <div class="metric-title"><span class="tile" aria-hidden="true">◎</span>Active leads</div>
+          <strong>128</strong><p class="hint">Currently in the pipeline</p>
+        </article>
+        <article class="metric urgent">
+          <div class="metric-title"><span class="tile" aria-hidden="true">◷</span>Missed follow-ups</div>
+          <strong>07</strong><p class="hint">3 overdue by 2+ days</p>
+        </article>
+        <article class="metric">
+          <div class="metric-title"><span class="tile" aria-hidden="true">↩</span>Replies</div>
+          <strong id="replyCount">18</strong><p class="hint" id="replyHint">+6 vs. prior period</p>
+        </article>
+        <article class="metric">
+          <div class="metric-title"><span class="tile" aria-hidden="true">◇</span>Potential collabs</div>
+          <strong>05</strong><p class="hint">2 ready for review</p>
+        </article>
+      </section>
+
+      <div class="middle">
+        <section class="panel panel-inner" aria-labelledby="activity-title">
+          <div class="panel-head">
+            <div><span class="eyebrow">02 / PERFORMANCE</span><h2 id="activity-title">Outreach activity</h2></div>
+            <div class="legend"><span>Messages sent</span><span>Replies</span></div>
+          </div>
+          <svg id="activity" role="img"></svg>
+        </section>
+        <section class="panel panel-inner" aria-labelledby="priority-title">
+          <span class="eyebrow">03 / PRIORITY QUEUE</span><h2 id="priority-title">Needs attention</h2>
+          <div class="queue">
+            <button type="button" data-filter="overdue">
+              <span class="tile overdue" aria-hidden="true">◷</span>
+              <span><b>7 missed follow-ups</b><small>Oldest: Northstar Studio · 3d</small></span>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </button>
+            <button type="button" data-filter="replies">
+              <span class="tile" aria-hidden="true">↩</span>
+              <span><b>18 replies to review</b><small>Newest: Maya Chen · 12m</small></span>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </button>
+            <button type="button" data-filter="collabs">
+              <span class="tile" aria-hidden="true">◇</span>
+              <span><b>2 collabs ready for review</b><small>Fieldwork and Common Ground</small></span>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </button>
+          </div>
+          <p class="hint">✦ Agent drafts. You approve.</p>
+        </section>
+      </div>
+
+      <section class="panel" id="contacts" aria-labelledby="contacts-title">
+        <div class="panel-inner panel-head">
+          <div><span class="eyebrow">04 / PIPELINE</span><h2 id="contacts-title" tabindex="-1">Recent contacts</h2></div>
+          <div class="filters" role="group" aria-label="Filter recent contacts">
+            <button type="button" data-filter="all">All</button>
+            <button type="button" data-filter="leads">Leads</button>
+            <button type="button" data-filter="replies">Replies</button>
+            <button type="button" data-filter="overdue">Overdue</button>
+            <button type="button" data-filter="collabs">Collabs</button>
+          </div>
+        </div>
+        <p id="filter-status" class="sr-only" role="status"></p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Recent contacts table">
+          <table>
+            <thead><tr>
+              <th scope="col">CONTACT</th><th scope="col">CHANNEL</th><th scope="col">STATUS</th>
+              <th scope="col">LAST ACTIVITY</th><th scope="col">NEXT STEP</th>
+            </tr></thead>
+            <tbody id="contact-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<dialog id="details" aria-labelledby="detail-title">
+  <span class="eyebrow" id="detail-label"></span>
+  <h2 id="detail-title"></h2>
+  <p id="detail-body"></p>
+  <p class="hint">Demo preview. Nothing is sent.</p>
+  <form method="dialog"><button class="close" autofocus>Close</button></form>
+</dialog>
+
+<script>
+  const contacts = [
+    ["Maya Chen · Orbit Labs", "Email", "replies", "New reply", "12m ago",
+      "Review reply", "Maya asked for a quick overview of the spring launch campaign and proposed a call next week."],
+    ["Northstar Studio", "LinkedIn", "overdue", "Overdue", "3d ago",
+      "Draft follow-up", "Suggested draft: Hi Northstar team, just checking in on the campaign idea I shared. Happy to send a short outline if it’s useful."],
+    ["Fieldwork Collective", "Email", "collabs", "Potential collab", "Yesterday",
+      "Review fit", "Their newsletter reaches independent studios. A co-written guide could be a useful first project."],
+    ["Jules Park · Forma", "Email", "leads", "Active lead", "2d ago",
+      "View lead", "Jules requested examples of outreach workflows for a small marketing team."],
+    ["Common Ground", "Email", "collabs", "Potential collab", "4d ago",
+      "Review fit", "Their upcoming founder event could be a fit for a joint workshop."]
+  ];
+
+  const rows = document.querySelector("#contact-rows");
+  const dialog = document.querySelector("#details");
+  const filterButtons = [...document.querySelectorAll("[data-filter]")];
+
+  function showContacts(filter) {
+    filterButtons.forEach(button => {
+      if (!button.closest(".queue")) {
+        button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
+      }
+    });
+
+    const visible = contacts.filter(contact => filter === "all" || contact[2] === filter);
+    rows.replaceChildren();
+    for (const [name, channel, kind, status, time, action, detail] of visible) {
+      const row = rows.insertRow();
+      const nameCell = document.createElement("th");
+      nameCell.scope = "row";
+      nameCell.textContent = name;
+      row.append(nameCell);
+      row.insertCell().textContent = channel;
+
+      const badge = document.createElement("span");
+      badge.className = `badge${kind === "overdue" ? " overdue" : ""}`;
+      badge.textContent = status;
+      row.insertCell().append(badge);
+      row.insertCell().textContent = time;
+
+      const button = document.createElement("button");
+      button.className = "action";
+      button.type = "button";
+      button.textContent = `${action} ↗`;
+      button.setAttribute("aria-label", `${action}: ${name}`);
+      button.addEventListener("click", () => {
+        document.querySelector("#detail-label").textContent = action;
+        document.querySelector("#detail-title").textContent = name;
+        document.querySelector("#detail-body").textContent = detail;
+        dialog.showModal();
+      });
+      row.insertCell().append(button);
+    }
+
+    document.querySelector("#filter-status").textContent =
+      `${visible.length} sample contact${visible.length === 1 ? "" : "s"} shown.`;
+  }
+
+  filterButtons.forEach(button => button.addEventListener("click", () => {
+    showContacts(button.dataset.filter);
+    if (button.closest(".queue") || (button.closest("nav") && button.dataset.filter !== "all")) {
+      document.querySelector("#contacts-title").focus();
+    } else if (button.closest("nav")) {
+      window.scrollTo(0, 0);
+    }
+  }));
+
+  const week = {
+    sent: [16, 24, 20, 32, 28, 23, 35],
+    replies: [1, 2, 1, 3, 3, 2, 6]
+  };
+  const priorWeek = {
+    sent: [12, 16, 14, 20, 18, 21, 25],
+    replies: [1, 1, 1, 2, 2, 1, 4]
+  };
+  const range = document.querySelector("#range");
+  const chart = document.querySelector("#activity");
+  const ns = "http://www.w3.org/2000/svg";
+
+  function svg(tag, attrs, text) {
+    const node = document.createElementNS(ns, tag);
+    Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+    if (text !== undefined) node.textContent = text;
+    chart.append(node);
+    return node;
+  }
+
+  function drawActivity() {
+    const days = Number(range.value);
+    const isWeek = days === 7;
+    const sent = isWeek ? week.sent : [...priorWeek.sent, ...week.sent];
+    const replies = isWeek ? week.replies : [...priorWeek.replies, ...week.replies];
+    const total = replies.reduce((sum, n) => sum + n, 0);
+    document.querySelector("#replyCount").textContent = total;
+    document.querySelector("#replyHint").textContent = isWeek ? "+6 vs. prior period" : "Across the last 14 days";
+
+    const width = Math.max(240, chart.clientWidth);
+    const x = i => 33 + i * (width - 48) / (days - 1);
+    const y = value => 186 - value * 4.2;
+    const points = values => values.map((value, i) => `${x(i)},${y(value)}`).join(" ");
+    chart.replaceChildren();
+    chart.setAttribute("viewBox", `0 0 ${width} 212`);
+    chart.setAttribute("aria-label", `Daily activity over ${days} days. Messages sent: ${sent.join(", ")}. Replies: ${replies.join(", ")}.`);
+
+    for (let n = 0; n <= 40; n += 10) {
+      svg("line", { x1: 27, x2: width - 4, y1: y(n), y2: y(n), stroke: "#d5e7f1" });
+      svg("text", { x: 18, y: y(n) + 3, "text-anchor": "end" }, n);
+    }
+
+    svg("polygon", { points: `${x(0)},186 ${points(sent)} ${x(days - 1)},186`, fill: "#def2ff" });
+    svg("polyline", { points: points(sent), fill: "none", stroke: "#247eac", "stroke-width": 2.6, "stroke-linejoin": "round" });
+    svg("polyline", { points: points(replies), fill: "none", stroke: "#172630", "stroke-width": 2, "stroke-dasharray": "4 5" });
+
+    const weekdays = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+    sent.forEach((n, i) => {
+      svg("circle", { cx: x(i), cy: y(n), r: 3, fill: "#fbfdff", stroke: "#247eac", "stroke-width": 1.6 });
+      if (isWeek || i % 2 === 0 || (i === days - 1 && width > 420)) {
+        svg("text", { x: x(i), y: 205, "text-anchor": "middle" }, isWeek ? weekdays[i] : `D${i + 1}`);
+      }
+    });
+  }
+
+  range.addEventListener("change", drawActivity);
+  showContacts("all");
+  drawActivity();
+  new ResizeObserver(drawActivity).observe(chart);
+</script>
+</body>
+</html>
