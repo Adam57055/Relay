@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+google-genai
+supabase
+python-dotenv
+httpx
+beautifulsoup4
+pydantic
