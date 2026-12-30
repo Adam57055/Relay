@@ -58,6 +58,90 @@ function saveConversation() {
   }
 }
 
+function appendInlineText(parent, text) {
+  // Render lightweight Markdown emphasis without inserting untrusted HTML.
+  const pattern = /(\*\*[^*]+\*\*|\*[^*]+\*|\`[^\`]+\`)/g;
+  let lastIndex = 0;
+  for (const match of text.matchAll(pattern)) {
+    if (match.index > lastIndex) {
+      parent.append(document.createTextNode(text.slice(lastIndex, match.index)));
+    }
+    const token = match[0];
+    const node = document.createElement(token.startsWith("\`") ? "code" : token.startsWith("**") ? "strong" : "em");
+    node.textContent = token.startsWith("**") ? token.slice(2, -2) : token.slice(1, -1);
+    parent.append(node);
+    lastIndex = match.index + token.length;
+  }
+  if (lastIndex < text.length) parent.append(document.createTextNode(text.slice(lastIndex)));
+}
+
+function renderFormattedResponse(container, text) {
+  const lines = String(text || "").replace(/\r\n?/g, "\n").split("\n");
+  let paragraph = [];
+  let list = null;
+
+  const flushParagraph = () => {
+    if (!paragraph.length) return;
+    const p = document.createElement("p");
+    p.className = "response-paragraph";
+    paragraph.forEach((line, index) => {
+      if (index) p.append(document.createElement("br"));
+      appendInlineText(p, line);
+    });
+    container.append(p);
+    paragraph = [];
+  };
+
+  const closeList = () => {
+    if (list) {
+      container.append(list);
+      list = null;
+    }
+  };
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) {
+      flushParagraph();
+      closeList();
+      continue;
+    }
+
+    const heading = line.match(/^(#{1,3})\s+(.+)$/);
+    if (heading) {
+      flushParagraph();
+      closeList();
+      const h = document.createElement(heading[1].length === 1 ? "h3" : "h4");
+      h.className = "response-heading";
+      appendInlineText(h, heading[2]);
+      container.append(h);
+      continue;
+    }
+
+    const bullet = line.match(/^[-*•]\s+(.+)$/);
+    const numbered = line.match(/^\d+[.)]\s+(.+)$/);
+    if (bullet || numbered) {
+      flushParagraph();
+      const isOrdered = Boolean(numbered);
+      if (!list || list.tagName.toLowerCase() !== (isOrdered ? "ol" : "ul")) {
+        closeList();
+        list = document.createElement(isOrdered ? "ol" : "ul");
+        list.className = "response-list";
+      }
+      const item = document.createElement("li");
+      appendInlineText(item, (bullet || numbered)[1]);
+      list.append(item);
+      continue;
+    }
+
+    closeList();
+    paragraph.push(line);
+  }
+
+  flushParagraph();
+  closeList();
+}
+
 function appendMessage(role, text, sources = []) {
   const wrapper = document.createElement("div");
   wrapper.className = role === "user" ? "message user-message" : "message assistant-message";
@@ -67,9 +151,10 @@ function appendMessage(role, text, sources = []) {
   label.textContent = role === "user" ? "You" : "Relay";
   wrapper.append(label);
 
-  const body = document.createElement("p");
+  const body = document.createElement(role === "user" ? "p" : "div");
   body.className = role === "user" ? "bubble" : "local-reply";
-  body.textContent = text;
+  if (role === "user") body.textContent = text;
+  else renderFormattedResponse(body, text);
   wrapper.append(body);
 
   if (role === "assistant" && sources.length) {
