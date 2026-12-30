@@ -9,14 +9,14 @@ module.exports = async function handler(req, res) {
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    return res.status(500).json({ error: "The server is missing GEMINI_API_KEY." });
-  }
+  if (!apiKey) return res.status(500).json({ error: "The server is missing GEMINI_API_KEY." });
 
   const body = req.body || {};
   const message = typeof body.message === "string" ? body.message.trim() : "";
   const mode = body.mode === "draft" ? "draft" : "research";
-  const history = Array.isArray(body.history) ? body.history.slice(-12) : [];
+  const previousInteractionId = typeof body.previousInteractionId === "string"
+    ? body.previousInteractionId
+    : "";
 
   if (!message) return res.status(400).json({ error: "Please enter a message." });
   if (message.length > 12000) return res.status(400).json({ error: "Message is too long." });
@@ -39,37 +39,19 @@ module.exports = async function handler(req, res) {
         "Return polished, practical output with concise explanations when helpful."
       ].join(" ");
 
-  // Interactions API accepts a sequence of typed user_input/model_output steps.
-  // Replay prior text turns and append the current user turn.
-  const input = [];
-  for (const item of history) {
-    if (!item || !["user", "assistant"].includes(item.role) || typeof item.text !== "string") continue;
-    const text = item.text.trim().slice(0, 12000);
-    if (!text) continue;
-    input.push({
-      type: item.role === "assistant" ? "model_output" : "user_input",
-      content: [{ type: "text", text }]
-    });
-  }
-  input.push({
-    type: "user_input",
-    content: [{ type: "text", text: message }]
-  });
-
   const payload = {
     model: "gemini-3.5-flash-lite",
-    input,
+    input: message,
     system_instruction: systemInstruction,
-    store: false,
     generation_config: {
       thinking_level: mode === "research" ? "medium" : "low",
       max_output_tokens: 4096
     }
   };
 
-  if (mode === "research") {
-    payload.tools = [{ type: "google_search" }];
-  }
+  // Let Gemini manage conversation history and tool-call state server-side.
+  if (previousInteractionId) payload.previous_interaction_id = previousInteractionId;
+  if (mode === "research") payload.tools = [{ type: "google_search" }];
 
   try {
     const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
@@ -83,49 +65,50 @@ module.exports = async function handler(req, res) {
 
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      const upstreamMessage = data?.error?.message || data?.message || "The AI provider rejected the request.";
+      const providerMessage = data?.error?.message || data?.message || "The AI provider rejected the request.";
       return res.status(upstream.status >= 400 && upstream.status < 500 ? upstream.status : 502)
-        .json({ error: upstreamMessage });
+        .json({ error: providerMessage });
     }
 
     const steps = Array.isArray(data.steps) ? data.steps : [];
     const outputParts = [];
+    const sources = [];
+    const seen = new Set();
+
+    function addSource(title, uri) {
+      if (typeof uri !== "string" || !/^https?:\/\//i.test(uri) || seen.has(uri)) return;
+      seen.add(uri);
+      sources.push({ title: title || uri, uri });
+    }
+
     for (const step of steps) {
+      if (step?.type === "google_search_result" && Array.isArray(step.result)) {
+        for (const result of step.result) addSource(result.title, result.url);
+      }
+
       if (step?.type !== "model_output") continue;
-      const content = step.content;
-      if (typeof content === "string") outputParts.push(content);
-      else if (Array.isArray(content)) {
-        for (const part of content) {
-          if (part?.type === "text" && typeof part.text === "string") outputParts.push(part.text);
+      if (!Array.isArray(step.content)) continue;
+
+      for (const part of step.content) {
+        if (part?.type !== "text") continue;
+        if (typeof part.text === "string") outputParts.push(part.text);
+        if (Array.isArray(part.annotations)) {
+          for (const annotation of part.annotations) {
+            if (annotation?.type === "url_citation") addSource(annotation.title, annotation.url);
+          }
         }
-      } else if (content && typeof content.text === "string") {
-        outputParts.push(content.text);
       }
     }
 
     const responseText = (data.output_text || outputParts.join("\n")).trim();
-    if (!responseText) {
-      return res.status(502).json({ error: "Gemini returned no text. Please try again." });
-    }
+    if (!responseText) return res.status(502).json({ error: "Gemini returned no text. Please try again." });
 
-    const sources = [];
-    const seen = new Set();
-    for (const step of steps) {
-      const candidates = [
-        step?.google_search_result,
-        step?.web_search_result,
-        ...(Array.isArray(step?.content) ? step.content : [])
-      ];
-      for (const candidate of candidates) {
-        const uri = candidate?.uri || candidate?.url;
-        if (typeof uri !== "string" || !/^https?:\/\//i.test(uri) || seen.has(uri)) continue;
-        seen.add(uri);
-        sources.push({ title: candidate.title || candidate.name || uri, uri });
-      }
-    }
-
-    return res.status(200).json({ text: responseText, sources });
-  } catch (error) {
+    return res.status(200).json({
+      text: responseText,
+      sources,
+      interactionId: data.id || null
+    });
+  } catch {
     return res.status(502).json({ error: "Could not reach Gemini. Please try again." });
   }
 };
