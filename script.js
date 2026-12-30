@@ -205,7 +205,7 @@ $("#composer").addEventListener("submit", async (event) => {
   } catch (error) {
     pending.remove();
     const messageText = error instanceof Error ? error.message : "Something went wrong.";
-    appendMessage("assistant", `I couldn't complete that request. ${messageText}\n\nCheck that the Vercel API function is deployed and GEMINI_API_KEY is configured in your project environment variables.`);
+    appendMessage("assistant", "Relay request failed: " + messageText);
     status.textContent = "Request failed";
   } finally {
     setBusy(false);
