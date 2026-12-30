@@ -1,4 +1,5 @@
-// Vercel serverless function. Set GEMINI_API_KEY in Vercel Project Settings.
+// Vercel serverless function using Google's Gemini Interactions API.
+// Configure GEMINI_API_KEY in Vercel Project Settings -> Environment Variables.
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
 
@@ -23,12 +24,12 @@ module.exports = async function handler(req, res) {
   const systemInstruction = mode === "research"
     ? [
         "You are Relay, an AI research and business outreach assistant.",
-        "Research the user's request using Google Search grounding when current facts, companies, people, funding, hiring, market information, or sources are relevant.",
+        "Use Google Search for current facts, companies, people, funding, hiring, market information, and sources when relevant.",
         "Be transparent about uncertainty. Never invent companies, people, contact details, funding, employee counts, or sources.",
         "Distinguish verified facts from reasonable inferences. Include dates when useful and explain why each finding matters.",
         "For lead discovery, ask for missing targeting details only when essential. Otherwise make reasonable assumptions and state them.",
         "Do not claim that an email was sent, a lead was saved, or an external action was completed unless an available integration actually performed it.",
-        "Write clear, practical answers. For outreach, draft personalized messages but never send them."
+        "Draft personalized messages but never send them."
       ].join(" ")
     : [
         "You are Relay, an AI business writing and strategy assistant.",
@@ -38,30 +39,40 @@ module.exports = async function handler(req, res) {
         "Return polished, practical output with concise explanations when helpful."
       ].join(" ");
 
-  const contents = [];
+  // Interactions API accepts a sequence of typed user_input/model_output steps.
+  // Replay prior text turns and append the current user turn.
+  const input = [];
   for (const item of history) {
     if (!item || !["user", "assistant"].includes(item.role) || typeof item.text !== "string") continue;
-    contents.push({
-      role: item.role === "assistant" ? "model" : "user",
-      parts: [{ text: item.text.slice(0, 12000) }]
+    const text = item.text.trim().slice(0, 12000);
+    if (!text) continue;
+    input.push({
+      type: item.role === "assistant" ? "model_output" : "user_input",
+      content: [{ type: "text", text }]
     });
   }
-  contents.push({ role: "user", parts: [{ text: message }] });
+  input.push({
+    type: "user_input",
+    content: [{ type: "text", text: message }]
+  });
 
   const payload = {
-    system_instruction: { parts: [{ text: systemInstruction }] },
-    contents,
-    generationConfig: {
-      temperature: mode === "research" ? 0.35 : 0.7,
-      maxOutputTokens: 4096
+    model: "gemini-3.5-flash-lite",
+    input,
+    system_instruction: systemInstruction,
+    store: false,
+    generation_config: {
+      thinking_level: mode === "research" ? "medium" : "low",
+      max_output_tokens: 4096
     }
   };
 
-  if (mode === "research") payload.tools = [{ google_search: {} }];
+  if (mode === "research") {
+    payload.tools = [{ type: "google_search" }];
+  }
 
   try {
-    const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
-    const upstream = await fetch(endpoint, {
+    const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -72,31 +83,49 @@ module.exports = async function handler(req, res) {
 
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      const upstreamMessage = data?.error?.message || "The AI provider rejected the request.";
+      const upstreamMessage = data?.error?.message || data?.message || "The AI provider rejected the request.";
       return res.status(upstream.status >= 400 && upstream.status < 500 ? upstream.status : 502)
         .json({ error: upstreamMessage });
     }
 
-    const candidate = data?.candidates?.[0];
-    const text = (candidate?.content?.parts || [])
-      .map(part => typeof part.text === "string" ? part.text : "")
-      .join("\n")
-      .trim();
-
-    if (!text) return res.status(502).json({ error: "The AI provider returned no text." });
-
-    const chunks = candidate?.groundingMetadata?.groundingChunks || [];
-    const seen = new Set();
-    const sources = [];
-    for (const chunk of chunks) {
-      const web = chunk?.web;
-      if (!web?.uri || !/^https?:\/\//i.test(web.uri) || seen.has(web.uri)) continue;
-      seen.add(web.uri);
-      sources.push({ title: web.title || web.uri, uri: web.uri });
+    const steps = Array.isArray(data.steps) ? data.steps : [];
+    const outputParts = [];
+    for (const step of steps) {
+      if (step?.type !== "model_output") continue;
+      const content = step.content;
+      if (typeof content === "string") outputParts.push(content);
+      else if (Array.isArray(content)) {
+        for (const part of content) {
+          if (part?.type === "text" && typeof part.text === "string") outputParts.push(part.text);
+        }
+      } else if (content && typeof content.text === "string") {
+        outputParts.push(content.text);
+      }
     }
 
-    return res.status(200).json({ text, sources });
+    const responseText = (data.output_text || outputParts.join("\n")).trim();
+    if (!responseText) {
+      return res.status(502).json({ error: "Gemini returned no text. Please try again." });
+    }
+
+    const sources = [];
+    const seen = new Set();
+    for (const step of steps) {
+      const candidates = [
+        step?.google_search_result,
+        step?.web_search_result,
+        ...(Array.isArray(step?.content) ? step.content : [])
+      ];
+      for (const candidate of candidates) {
+        const uri = candidate?.uri || candidate?.url;
+        if (typeof uri !== "string" || !/^https?:\/\//i.test(uri) || seen.has(uri)) continue;
+        seen.add(uri);
+        sources.push({ title: candidate.title || candidate.name || uri, uri });
+      }
+    }
+
+    return res.status(200).json({ text: responseText, sources });
   } catch (error) {
-    return res.status(502).json({ error: "Could not reach the AI provider. Please try again." });
+    return res.status(502).json({ error: "Could not reach Gemini. Please try again." });
   }
 };
