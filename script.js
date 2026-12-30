@@ -14,6 +14,7 @@ let currentConversation = [];
 let currentTitle = "New conversation";
 let isSending = false;
 let researchMode = modeButton.getAttribute("aria-pressed") === "true";
+let previousInteractionId = null;
 
 const panels = {
   openers: [
@@ -135,6 +136,7 @@ chats.forEach((chat, index) => {
       else item.removeAttribute("aria-current");
     }
     currentConversation = [];
+    previousInteractionId = null;
     messages.replaceChildren();
     thread.hidden = index !== 0;
     context.textContent = index === 0
@@ -146,6 +148,7 @@ chats.forEach((chat, index) => {
 
 $("#new-chat").addEventListener("click", () => {
   currentConversation = [];
+  previousInteractionId = null;
   currentTitle = "New conversation";
   renderConversation();
   chats.forEach((chat) => {
@@ -182,7 +185,7 @@ $("#composer").addEventListener("submit", async (event) => {
       body: JSON.stringify({
         message,
         mode: researchMode ? "research" : "draft",
-        history: currentConversation.slice(0, -1).slice(-12)
+        previousInteractionId
       })
     });
 
@@ -195,6 +198,7 @@ $("#composer").addEventListener("submit", async (event) => {
     }
 
     pending.remove();
+    previousInteractionId = result.interactionId || previousInteractionId;
     currentConversation.push({
       role: "assistant",
       text: result.text,
