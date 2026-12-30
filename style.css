@@ -8,7 +8,7 @@
     --paper: #f4f3ef;
     --text: #e9e3df;
     --muted: #a19a96;
-    font: 13px/1.6 "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+    font: 13px/1.7 "Roboto Mono", "SFMono-Regular", Consolas, monospace;
   }
   
   * { box-sizing: border-box; }
@@ -156,3 +156,43 @@
     .bubble { max-width: 90%; }
   }
   
+
+/* Assistant response typography and readable spacing */
+.local-reply {
+  margin: 12px 0 18px;
+  max-width: 78ch;
+  font-size: 12px;
+  line-height: 1.85;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.local-reply .response-paragraph { margin: 0 0 14px; }
+.local-reply .response-paragraph:last-child { margin-bottom: 0; }
+.local-reply .response-heading {
+  margin: 20px 0 9px;
+  color: var(--paper);
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+.local-reply .response-heading:first-child { margin-top: 0; }
+.local-reply .response-list {
+  margin: 4px 0 16px;
+  padding-left: 22px;
+}
+.local-reply .response-list li { padding-left: 4px; margin: 5px 0; line-height: 1.75; }
+.local-reply strong { color: var(--paper); font-weight: 600; }
+.local-reply code {
+  padding: 2px 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel);
+  font-size: 0.95em;
+}
+.message-label {
+  margin: 0 0 5px;
+  color: var(--muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
