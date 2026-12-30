@@ -43,10 +43,7 @@ module.exports = async function handler(req, res) {
     model: "gemini-3.5-flash-lite",
     input: message,
     system_instruction: systemInstruction,
-    generation_config: {
-      thinking_level: mode === "research" ? "medium" : "low",
-      max_output_tokens: 4096
-    }
+    store: true
   };
 
   // Let Gemini manage conversation history and tool-call state server-side.
