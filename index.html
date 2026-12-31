@@ -21,7 +21,9 @@
   </style>
 
   <script src="script.js" defer></script>
-</head>
+  <style>
+.sidebar-nav{display:grid;gap:5px;margin:4px 0 22px}.sidebar-nav a{display:flex;justify-content:space-between;gap:10px;padding:11px 0;color:var(--text);text-decoration:none;border-bottom:1px solid transparent}.sidebar-nav a:hover,.sidebar-nav a[aria-current=page]{color:var(--paper);border-color:var(--line)}.sidebar-nav span{color:var(--muted);font-size:11px}.saved{min-height:80px}.chat{display:block;width:100%;text-align:left;padding:10px;border:0;background:transparent;border-radius:7px}.chat.selected,.chat:hover{background:#252321}.welcome{padding:34px 0 18px;max-width:760px}.welcome h2{font-size:22px;margin:18px 0 8px}.welcome p{max-width:65ch;color:var(--text);opacity:.85}.welcome-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}.welcome-actions button{border-color:#a36a50}.message{margin:18px 0}.user-message .bubble{margin:0 0 0 auto}.assistant-message .local-reply{margin:8px 0}.right-content .action-row{display:grid}.right-content .action-row button{width:100%}.rightbar .evidence{padding-bottom:20px}.sidebar-nav a{font-size:12px}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>\n</head>
 <body>
   <div class="dashboard">
     <aside class="sidebar" aria-label="Workspace">
@@ -35,22 +37,16 @@
         <kbd>⌘ K</kbd>
       </label>
 
-      <dl class="counts">
-        <div><dt>Conversations</dt><dd>12</dd></div>
-        <div><dt>Lead library</dt><dd>36</dd></div>
-        <div><dt>Follow-ups</dt><dd>02</dd></div>
-      </dl>
+      <nav class="sidebar-nav" aria-label="Workspace navigation">
+        <a href="index.html" aria-current="page">◷ &nbsp; Conversations <span id="conversation-count">0</span></a>
+        <a href="dashboard.html#leads">◎ &nbsp; Lead library <span id="lead-count">0</span></a>
+        <a href="dashboard.html#followups">↗ &nbsp; Follow-ups <span id="followup-count">0</span></a>
+      </nav>
 
       <section class="saved" aria-label="Saved chats">
         <p class="eyebrow">Saved chats</p>
-        <button class="chat selected" aria-current="true">
-          SaaS founders in New York<small>Today · 3 leads</small>
-        </button>
-        <button class="chat">Q1 outbound strategy<small>Yesterday</small></button>
-        <button class="chat">Warm intro to Linear<small>Yesterday</small></button>
-        <button class="chat">Agencies hiring in London<small>Dec 15</small></button>
-        <button class="chat">Series A decision makers<small>Dec 14</small></button>
-        <p id="no-chats" class="muted" hidden>No matching chats.</p>
+        <div id="saved-chats"></div>
+        <p id="no-chats" class="muted">Your conversations will appear here.</p>
       </section>
 
       <div class="sidebar-bottom">
@@ -81,80 +77,14 @@
         <h1>Find your next customer.</h1>
         <p class="muted" id="chat-context">SaaS founders in New York / Dec 17</p>
 
-        <section id="demo-thread" aria-label="Research conversation">
-          <p class="bubble">
-            Find 3 NYC-based SaaS companies with 20–100 employees.
-            Prioritize recent funding and draft a warm follow-up.
-          </p>
-
-          <div class="agent">
-            <span aria-hidden="true">✦</span> relay
-            <small>/ research complete</small>
-          </div>
-
-          <p>Three companies worth a conversation. Each matches your brief and
-            has a recent signal to make your outreach relevant.</p>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Company / Contact</th>
-                  <th scope="col">Why now</th>
-                  <th scope="col">Fit</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>
-                    <strong>Northstar</strong>
-                    <small>Maya Chen · Co-founder</small>
-                  </td>
-                  <td>
-                    Raised $8M Series A
-                    <small>42 employees · New York</small>
-                  </td>
-                  <td><span class="badge">High</span></td>
-                </tr>
-
-                <tr>
-                  <td>
-                    <strong>Layerwork</strong>
-                    <small>Alex Rivera · CEO</small>
-                  </td>
-                  <td>
-                    Expanding sales team
-                    <small>68 employees · Brooklyn</small>
-                  </td>
-                  <td><span class="badge">High</span></td>
-                </tr>
-
-                <tr>
-                  <td>
-                    <strong>Metricly</strong>
-                    <small>Sam Park · Founder</small>
-                  </td>
-                  <td>
-                    Launched a new product
-                    <small>31 employees · New York</small>
-                  </td>
-                  <td><span class="badge">High</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="verified">
-            <span>✓ &nbsp;3/3 company profiles verified</span>
-            <button id="view-evidence" class="text-button">View evidence</button>
-          </div>
-
-          <p>I can draft a personalized opener for each founder, or narrow this
-            list by industry. Where should we start?</p>
-
-          <div class="action-row">
-            <button data-panel="openers">Draft 3 openers</button>
-            <button id="refine">Refine this list</button>
+        <section id="demo-thread" class="welcome" aria-label="Start a conversation">
+          <div class="agent"><span aria-hidden="true">✦</span> relay <small>/ ready when you are</small></div>
+          <h2>What would you like to work on?</h2>
+          <p>Ask Relay to research a market, find prospects, evaluate an opportunity, or prepare client outreach. Start with your business, target customer, and goal.</p>
+          <div class="welcome-actions">
+            <button type="button" data-prompt="Help me define my ideal customer profile and a practical prospecting strategy.">Define my ideal customer</button>
+            <button type="button" data-prompt="Research potential customers for my business. Ask me for the details you need first.">Research potential customers</button>
+            <button type="button" data-prompt="Help me draft a personalized outreach message. Ask me for the recipient and context first.">Draft client outreach</button>
           </div>
         </section>
 
@@ -184,74 +114,22 @@
       </div>
     </main>
 
-    <aside class="rightbar" aria-label="Your next moves">
+    <aside class="rightbar" aria-label="Workspace guidance">
       <header class="topbar">Your next moves</header>
-
       <div class="right-content">
-        <div class="section-label">
-          <span class="eyebrow">Follow-ups</span>
-          <span class="badge">02</span>
-        </div>
-
-        <article class="card follow-up">
-          <p class="eyebrow">Today · 2:00 PM</p>
-          <h2>Reconnect with Maya</h2>
-          <p class="muted">
-            Share a short note about Northstar’s recent funding.
-          </p>
-          <button data-panel="maya">Review draft</button>
-        </article>
-
-        <article class="card follow-up">
-          <p class="eyebrow">Tomorrow · 9:00 AM</p>
-          <h2>Check in with Alex</h2>
-          <p class="muted">
-            Follow up on your introduction from Monday.
-          </p>
-          <button data-panel="alex">Prepare follow-up</button>
-        </article>
-
-        <button class="wide" data-panel="followups">
-          View all follow-ups
-        </button>
-
+        <section class="evidence">
+          <p class="eyebrow">✦ &nbsp;Human-approved workflow</p>
+          <h2>Research first. Reach out thoughtfully.</h2>
+          <p class="muted">Relay can research prospects and prepare outreach drafts. You review every detail and approve any external action.</p>
+          <div class="action-row">
+            <button type="button" data-prompt="Help me build a prospect list. Ask me for my target market and ideal customer criteria.">Find prospects</button>
+            <button type="button" data-prompt="Help me prepare a follow-up for a client. Ask me for the conversation context and intended outcome.">Prepare follow-up</button>
+          </div>
+        </section>
         <section class="evidence" id="evidence" tabindex="-1">
-          <p class="eyebrow">✓ &nbsp;Answer verification</p>
-          <h2>Trust the answer.<br>Check the evidence.</h2>
-          <p class="muted">
-            Company details cross-checked against 3 public sources.
-          </p>
-
-          <ul>
-            <li>
-              <div>
-                Company websites
-                <small>Team size &amp; location</small>
-              </div>
-              <small>Verified</small>
-            </li>
-
-            <li>
-              <div>
-                Crunchbase
-                <small>Funding announcements</small>
-              </div>
-              <small>Verified</small>
-            </li>
-
-            <li>
-              <div>
-                LinkedIn
-                <small>Roles &amp; hiring signals</small>
-              </div>
-              <small>Verified</small>
-            </li>
-          </ul>
-
-          <footer class="muted">
-            <p>Checked today at 9:42 AM</p>
-            <p>Contact emails need a final check before sending.</p>
-          </footer>
+          <p class="eyebrow">✓ &nbsp;Evidence and sources</p>
+          <h2>Check the evidence.</h2>
+          <p class="muted">When Research mode is enabled, Relay includes available source links with its findings. Always review important details before contacting a prospect.</p>
         </section>
       </div>
     </aside>
