@@ -54,6 +54,8 @@
       button.textContent = user ? (user.email || "Account") : "Login / Sign up";
       button.setAttribute("aria-label", user ? "Account settings" : "Login or sign up");
     });
+    const logoutButton = document.querySelector("#relay-logout");
+    if (logoutButton) logoutButton.hidden = !user;
     if (user) {
       dialog.querySelector("#account-title").textContent = "Your Relay account";
       description.textContent = user.email || "You are signed in.";
@@ -142,6 +144,23 @@
     if (error) showMessage(error.message, true);
     else showMessage("You have signed out.");
   });
+
+  const workspaceLogout = document.querySelector("#relay-logout");
+  if (workspaceLogout) {
+    workspaceLogout.addEventListener("click", async () => {
+      if (!client) return;
+      workspaceLogout.disabled = true;
+      workspaceLogout.textContent = "Logging out…";
+      const { error } = await client.auth.signOut();
+      workspaceLogout.disabled = false;
+      if (error) {
+        workspaceLogout.textContent = "Log out";
+        alert("Could not log out: " + error.message);
+        return;
+      }
+      window.location.href = "account.html";
+    });
+  }
 
   document.querySelectorAll("[data-account-open]").forEach(button => {
     button.addEventListener("click", () => {
