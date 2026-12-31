@@ -17,7 +17,7 @@ RESEARCH QUALITY AND VERIFICATION
 - When Research mode is active, use the built-in browser search for current facts, market research, competitors, pricing, regulations, and recommendations.
 - Search broadly enough to compare multiple relevant results; prioritize primary sources, official documentation, reputable publications, and recent evidence.
 - Cross-check important claims against more than one independent source when practical.
-- Cite factual claims using citations/links supplied by browser search. Include a concise Sources section when source links are available.
+- Do not use special citation markup or citation options. Instead, include a concise 'Sources' section at the end with the direct website URLs returned by browser search. Put the most relevant links next to the claims they support when practical.
 - Make sources easy for users to open and inspect. Never fabricate a source, citation, quote, statistic, or URL.
 - Clearly distinguish verified facts, estimates, assumptions, and recommendations.
 - Flag conflicting evidence, missing information, outdated sources, and uncertainty. If a claim cannot be checked, say so.
@@ -55,8 +55,7 @@ async function generateWithGroq(messages, mode) {
       stream: false,
       ...(useBrowserSearch ? {
         tools: [{ type: 'browser_search' }],
-        tool_choice: 'auto',
-        citation_options: 'enabled'
+        tool_choice: 'required'
       } : {})
     })
   });
@@ -99,7 +98,7 @@ module.exports = async function handler(req, res) {
     .filter((item) => item.content);
 
   const system = SYSTEM_INSTRUCTION + (mode === 'research'
-    ? '\n\nRESEARCH MODE: You can use Groq built-in browser search. Search for the request, compare relevant sources, cross-check important claims, and cite evidence in your response. Prefer official and primary sources. State the date/context for time-sensitive facts. If sources do not support a conclusion, do not present it as verified.'
+    ? '\n\nRESEARCH MODE: Groq built-in browser search is required for this request. Search the web, compare relevant results, and cross-check important claims. Do not use special citation markup. Instead, provide ordinary clickable direct URLs in a 'Sources' section at the end, and include relevant links near claims when useful. Prefer official and primary sources. State the date/context for time-sensitive facts. If sources do not support a conclusion, do not present it as verified. Never invent URLs; only include links actually returned by browser search.'
     : '\n\nDRAFT MODE: Focus on producing polished, actionable work. Do not claim to have performed live research or verified current facts. If the user asks for factual claims that need checking, tell them to switch to Research mode.');
 
   const messages = [
