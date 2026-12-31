@@ -44,6 +44,11 @@ function renderSavedChats() {
   $("#no-chats").hidden = visible.length > 0;
   $("#no-chats").textContent = conversations.length ? "No matching conversations." : "Your conversations will appear here.";
   $("#conversation-count").textContent = conversations.length;
+  try {
+    const leads = JSON.parse(localStorage.getItem("relay-workspace-leads-v1") || "[]");
+    $("#lead-count").textContent = Array.isArray(leads) ? leads.length : 0;
+    $("#followup-count").textContent = Array.isArray(leads) ? leads.filter(lead => lead.kind === "overdue").length : 0;
+  } catch { $("#lead-count").textContent = "0"; $("#followup-count").textContent = "0"; }
 }
 function appendInlineText(parent, text) {
   const pattern = /(\*\*[^*]+\*\*|\*[^*]+\*|\`[^\`]+\`)/g;
