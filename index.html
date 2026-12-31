@@ -28,8 +28,8 @@
       const nodes = [];
       while (walker.nextNode()) nodes.push(walker.currentNode);
       nodes.forEach(node => {
-        if (/^\\s*\\/n(?:\\s|$)/.test(node.nodeValue)) {
-          node.nodeValue = node.nodeValue.replace(/^(\\s*)\\/n/, "$1");
+        if (/^\s*\/n(?:\s|$)/.test(node.nodeValue)) {
+          node.nodeValue = node.nodeValue.replace(/^(\s*)\/n/, "$1");
         }
       });
     });
