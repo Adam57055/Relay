@@ -204,6 +204,7 @@
   dialog::backdrop { background: #11171c99; }
   dialog p { margin: 10px 0; color: var(--muted); }
   .close { border: 0; border-radius: 6px; background: var(--ink); color: white; padding: 7px 12px; margin-top: 8px; }
+  .form-field{display:grid;gap:6px;margin:14px 0;color:var(--muted);font-size:11px}.form-field input,.form-field select,.form-field textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:7px;background:var(--canvas);color:var(--ink);font:inherit}.dialog-actions{display:flex;justify-content:flex-end;gap:8px}.nav-action{cursor:pointer}
 
   @media (max-width: 1120px) {
     .app { grid-template-columns: 190px minmax(0, 1fr); }
@@ -296,14 +297,15 @@ nav button[aria-pressed="true"],
       <button type="button" data-filter="overdue"><span aria-hidden="true">◷</span> Follow-ups</button>
       <button type="button" data-filter="collabs"><span aria-hidden="true">◇</span> Collaborations</button>
     </nav>
-    <div class="demo"><b>● DEMO WORKSPACE</b><br>Sample data only</div>
+    <div class="demo"><b>● WORKSPACE</b><br>Your business data appears here as you add it.</div>
   </aside>
 
   <main>
     <header class="topbar">
-      <span>Workspace / <b>Overview</b></span>
+      <span>Workspace / <b id="view-name">Overview</b></span>
       <label><span class="sr-only">Activity date range</span>
-        <select id="range">
+        <button type="button" class="nav-action primary" id="add-lead">＋ Add lead</button>
+      <select id="range">
           <option value="7">Last 7 days</option>
           <option value="14">Last 14 days</option>
         </select>
@@ -317,8 +319,8 @@ nav button[aria-pressed="true"],
       <section class="hero" aria-labelledby="title">
         <div>
           <span class="eyebrow">✦ 01 / CAMPAIGN BRIEFING</span>
-          <h1 id="title">Outreach overview.</h1>
-          <p>Track conversations, follow-ups and partnership opportunities.</p>
+          <h1 id="title">Your outreach workspace.</h1>
+          <p>Manage real prospects, track follow-ups, and review conversations you add.</p>
         </div>
         <figure class="signal">
           <figcaption><span>FIG. 01 / AGENT SIGNAL</span><b>● ONLINE</b></figcaption>
@@ -339,19 +341,19 @@ nav button[aria-pressed="true"],
       <section class="metrics" aria-label="Outreach metrics">
         <article class="metric">
           <div class="metric-title"><span class="tile" aria-hidden="true">◎</span>Active leads</div>
-          <strong>128</strong><p class="hint">Currently in the pipeline</p>
+          <strong id="leadMetric">0</strong><p class="hint">Leads you have added</p>
         </article>
         <article class="metric urgent">
           <div class="metric-title"><span class="tile" aria-hidden="true">◷</span>Missed follow-ups</div>
-          <strong>07</strong><p class="hint">3 overdue by 2+ days</p>
+          <strong id="followMetric">0</strong><p class="hint">Follow-ups due</p>
         </article>
         <article class="metric">
           <div class="metric-title"><span class="tile" aria-hidden="true">↩</span>Replies</div>
-          <strong id="replyCount">18</strong><p class="hint" id="replyHint">+6 vs. prior period</p>
+          <strong id="replyCount">0</strong><p class="hint" id="replyHint">Replies you have logged</p>
         </article>
         <article class="metric">
           <div class="metric-title"><span class="tile" aria-hidden="true">◇</span>Potential collabs</div>
-          <strong>05</strong><p class="hint">2 ready for review</p>
+          <strong id="collabMetric">0</strong><p class="hint">Marked as collaborations</p>
         </article>
       </section>
 
@@ -365,24 +367,8 @@ nav button[aria-pressed="true"],
         </section>
         <section class="panel panel-inner" aria-labelledby="priority-title">
           <span class="eyebrow">03 / PRIORITY QUEUE</span><h2 id="priority-title">Needs attention</h2>
-          <div class="queue">
-            <button type="button" data-filter="overdue">
-              <span class="tile overdue" aria-hidden="true">◷</span>
-              <span><b>7 missed follow-ups</b><small>Oldest: Northstar Studio · 3d</small></span>
-              <span class="arrow" aria-hidden="true">↗</span>
-            </button>
-            <button type="button" data-filter="replies">
-              <span class="tile" aria-hidden="true">↩</span>
-              <span><b>18 replies to review</b><small>Newest: Maya Chen · 12m</small></span>
-              <span class="arrow" aria-hidden="true">↗</span>
-            </button>
-            <button type="button" data-filter="collabs">
-              <span class="tile" aria-hidden="true">◇</span>
-              <span><b>2 collabs ready for review</b><small>Fieldwork and Common Ground</small></span>
-              <span class="arrow" aria-hidden="true">↗</span>
-            </button>
-          </div>
-          <p class="hint">✦ Agent drafts. You approve.</p>
+          <div class="queue" id="priority-queue"><p class="hint">No follow-ups yet. Add a lead and set a next step to build your queue.</p></div>
+          <p class="hint">✦ Relay prepares drafts. You approve external actions.</p>
         </section>
       </div>
 
@@ -419,6 +405,17 @@ nav button[aria-pressed="true"],
   <form method="dialog"><button class="close" autofocus>Close</button></form>
 </dialog>
 
+<dialog id="lead-dialog" aria-labelledby="lead-dialog-title">
+  <span class="eyebrow">NEW CONTACT</span>
+  <h2 id="lead-dialog-title">Add a lead</h2>
+  <form id="lead-form">
+    <label class="form-field">Contact or company<input name="name" required maxlength="120" placeholder="Company or contact name"></label>
+    <label class="form-field">Channel<select name="channel"><option>Email</option><option>LinkedIn</option><option>Phone</option><option>Other</option></select></label>
+    <label class="form-field">Status<select name="kind"><option value="leads">Active lead</option><option value="replies">Reply received</option><option value="overdue">Follow-up due</option><option value="collabs">Potential collaboration</option></select></label>
+    <label class="form-field">Notes<textarea name="notes" rows="3" maxlength="1000" placeholder="Context, source, or next step"></textarea></label>
+    <div class="dialog-actions"><button type="button" class="close" data-close-lead>Cancel</button><button type="submit" class="close">Save lead</button></div>
+  </form>
+</dialog>
 <dialog id="details" aria-labelledby="detail-title">
   <span class="eyebrow" id="detail-label"></span>
   <h2 id="detail-title"></h2>
@@ -428,134 +425,65 @@ nav button[aria-pressed="true"],
 </dialog>
 
 <script>
-  document.querySelectorAll("[data-account-open]").forEach(button => button.addEventListener("click", () => document.querySelector("#account-dialog").showModal()));
-
-  const contacts = [
-    ["Maya Chen · Orbit Labs", "Email", "replies", "New reply", "12m ago",
-      "Review reply", "Maya asked for a quick overview of the spring launch campaign and proposed a call next week."],
-    ["Northstar Studio", "LinkedIn", "overdue", "Overdue", "3d ago",
-      "Draft follow-up", "Suggested draft: Hi Northstar team, just checking in on the campaign idea I shared. Happy to send a short outline if it’s useful."],
-    ["Fieldwork Collective", "Email", "collabs", "Potential collab", "Yesterday",
-      "Review fit", "Their newsletter reaches independent studios. A co-written guide could be a useful first project."],
-    ["Jules Park · Forma", "Email", "leads", "Active lead", "2d ago",
-      "View lead", "Jules requested examples of outreach workflows for a small marketing team."],
-    ["Common Ground", "Email", "collabs", "Potential collab", "4d ago",
-      "Review fit", "Their upcoming founder event could be a fit for a joint workshop."]
-  ];
-
-  const rows = document.querySelector("#contact-rows");
-  const dialog = document.querySelector("#details");
-  const filterButtons = [...document.querySelectorAll("[data-filter]")];
-
-  function showContacts(filter) {
-    filterButtons.forEach(button => {
-      if (!button.closest(".queue")) {
-        button.setAttribute("aria-pressed", String(button.dataset.filter === filter));
-      }
+  const $ = selector => document.querySelector(selector);
+  const STORE = "relay-workspace-leads-v1";
+  let leads = [];
+  try { const parsed=JSON.parse(localStorage.getItem(STORE)||"[]"); leads=Array.isArray(parsed)?parsed:[]; } catch {}
+  const rows=$("#contact-rows"), detail=$("#details"), leadDialog=$("#lead-dialog");
+  let activeFilter="all";
+  const filterButtons=[...document.querySelectorAll("[data-filter]")];
+  const save=()=>{try{localStorage.setItem(STORE,JSON.stringify(leads));}catch{alert("This browser could not save the workspace data.");}};
+  const labelFor=k=>({leads:"Active lead",replies:"Reply received",overdue:"Follow-up due",collabs:"Potential collaboration"}[k]||"Active lead");
+  function showContacts(filter="all"){
+    activeFilter=filter;
+    filterButtons.forEach(b=>{if(!b.closest(".queue"))b.setAttribute("aria-pressed",String(b.dataset.filter===filter));});
+    const visible=leads.filter(x=>filter==="all"||x.kind===filter);rows.replaceChildren();
+    if(!visible.length){const row=rows.insertRow(),cell=row.insertCell();cell.colSpan=5;cell.textContent=leads.length?"No contacts match this view yet.":"Your lead library is empty. Select “Add lead” to create your first real contact.";cell.style.padding="22px";return;}
+    visible.forEach(item=>{
+      const row=rows.insertRow(),name=row.insertCell();name.textContent=item.name;
+      row.insertCell().textContent=item.channel;
+      const badge=document.createElement("span");badge.className="badge"+(item.kind==="overdue"?" overdue":"");badge.textContent=labelFor(item.kind);row.insertCell().append(badge);
+      row.insertCell().textContent=new Date(item.updatedAt).toLocaleDateString();
+      const action=document.createElement("button");action.className="action";action.type="button";action.textContent="Open record ↗";
+      action.addEventListener("click",()=>{ $("#detail-label").textContent=labelFor(item.kind);$("#detail-title").textContent=item.name;$("#detail-body").textContent=item.notes||"No notes have been added.";detail.showModal();});
+      row.insertCell().append(action);
     });
-
-    const visible = contacts.filter(contact => filter === "all" || contact[2] === filter);
-    rows.replaceChildren();
-    for (const [name, channel, kind, status, time, action, detail] of visible) {
-      const row = rows.insertRow();
-      const nameCell = document.createElement("th");
-      nameCell.scope = "row";
-      nameCell.textContent = name;
-      row.append(nameCell);
-      row.insertCell().textContent = channel;
-
-      const badge = document.createElement("span");
-      badge.className = `badge${kind === "overdue" ? " overdue" : ""}`;
-      badge.textContent = status;
-      row.insertCell().append(badge);
-      row.insertCell().textContent = time;
-
-      const button = document.createElement("button");
-      button.className = "action";
-      button.type = "button";
-      button.textContent = `${action} ↗`;
-      button.setAttribute("aria-label", `${action}: ${name}`);
-      button.addEventListener("click", () => {
-        document.querySelector("#detail-label").textContent = action;
-        document.querySelector("#detail-title").textContent = name;
-        document.querySelector("#detail-body").textContent = detail;
-        dialog.showModal();
-      });
-      row.insertCell().append(button);
-    }
-
-    document.querySelector("#filter-status").textContent =
-      `${visible.length} sample contact${visible.length === 1 ? "" : "s"} shown.`;
   }
-
-  filterButtons.forEach(button => button.addEventListener("click", () => {
-    showContacts(button.dataset.filter);
-    if (button.closest(".queue") || (button.closest("nav") && button.dataset.filter !== "all")) {
-      document.querySelector("#contacts-title").focus();
-    } else if (button.closest("nav")) {
-      window.scrollTo(0, 0);
-    }
+  function render(){
+    $("#leadMetric").textContent=leads.length;
+    $("#followMetric").textContent=leads.filter(x=>x.kind==="overdue").length;
+    $("#replyCount").textContent=leads.filter(x=>x.kind==="replies").length;
+    $("#collabMetric").textContent=leads.filter(x=>x.kind==="collabs").length;
+    $("#priority-queue").textContent=leads.length?leads.filter(x=>x.kind==="overdue"||x.kind==="replies").map(x=>x.name+" — "+labelFor(x.kind)).join(" · "):"No follow-ups yet. Add a lead and set a next step to build your queue.";
+    showContacts(activeFilter);
+  }
+  $("#add-lead").addEventListener("click",()=>leadDialog.showModal());
+  $("[data-close-lead]").addEventListener("click",()=>leadDialog.close());
+  $("#lead-form").addEventListener("submit",event=>{
+    event.preventDefault();const data=new FormData(event.currentTarget);
+    const name=String(data.get("name")||"").trim();if(!name)return;
+    leads.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name,channel:String(data.get("channel")),kind:String(data.get("kind")),notes:String(data.get("notes")||"").trim(),updatedAt:new Date().toISOString()});
+    save();event.currentTarget.reset();leadDialog.close();activeFilter="all";render();
+  });
+  filterButtons.forEach(button=>button.addEventListener("click",()=>{
+    const filter=button.dataset.filter;showContacts(filter);
+    $("#view-name").textContent=({all:"Overview",leads:"Active leads",replies:"Replies",overdue:"Follow-ups",collabs:"Collaborations"})[filter]||"Overview";
+    if(button.closest("nav")||button.closest(".queue"))$("#contacts-title").focus();
+    if(location.hash!=="#"+(filter==="overdue"?"followups":filter))history.replaceState(null,"","#"+(filter==="overdue"?"followups":filter));
   }));
-
-  const week = {
-    sent: [16, 24, 20, 32, 28, 23, 35],
-    replies: [1, 2, 1, 3, 3, 2, 6]
-  };
-  const priorWeek = {
-    sent: [12, 16, 14, 20, 18, 21, 25],
-    replies: [1, 1, 1, 2, 2, 1, 4]
-  };
-  const range = document.querySelector("#range");
-  const chart = document.querySelector("#activity");
-  const ns = "http://www.w3.org/2000/svg";
-
-  function svg(tag, attrs, text) {
-    const node = document.createElementNS(ns, tag);
-    Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
-    if (text !== undefined) node.textContent = text;
-    chart.append(node);
-    return node;
+  document.querySelectorAll("[data-account-open]").forEach(button=>button.addEventListener("click",()=>$("#account-dialog").showModal()));
+  const range=$("#range"),chart=$("#activity"),ns="http://www.w3.org/2000/svg";
+  function drawActivity(){
+    const days=Number(range.value),width=Math.max(240,chart.clientWidth);chart.replaceChildren();chart.setAttribute("viewBox",`0 0 ${width} 212`);
+    chart.setAttribute("aria-label","No outreach activity has been logged yet.");
+    const line=document.createElementNS(ns,"text");line.setAttribute("x",width/2);line.setAttribute("y","105");line.setAttribute("text-anchor","middle");line.textContent="Activity will appear as you log outreach.";chart.append(line);
+    $("#replyHint").textContent=days===7?"Last 7 days":"Last 14 days";
   }
-
-  function drawActivity() {
-    const days = Number(range.value);
-    const isWeek = days === 7;
-    const sent = isWeek ? week.sent : [...priorWeek.sent, ...week.sent];
-    const replies = isWeek ? week.replies : [...priorWeek.replies, ...week.replies];
-    const total = replies.reduce((sum, n) => sum + n, 0);
-    document.querySelector("#replyCount").textContent = total;
-    document.querySelector("#replyHint").textContent = isWeek ? "+6 vs. prior period" : "Across the last 14 days";
-
-    const width = Math.max(240, chart.clientWidth);
-    const x = i => 33 + i * (width - 48) / (days - 1);
-    const y = value => 186 - value * 4.2;
-    const points = values => values.map((value, i) => `${x(i)},${y(value)}`).join(" ");
-    chart.replaceChildren();
-    chart.setAttribute("viewBox", `0 0 ${width} 212`);
-    chart.setAttribute("aria-label", `Daily activity over ${days} days. Messages sent: ${sent.join(", ")}. Replies: ${replies.join(", ")}.`);
-
-    for (let n = 0; n <= 40; n += 10) {
-      svg("line", { x1: 27, x2: width - 4, y1: y(n), y2: y(n), stroke: "#d5e7f1" });
-      svg("text", { x: 18, y: y(n) + 3, "text-anchor": "end" }, n);
-    }
-
-    svg("polygon", { points: `${x(0)},186 ${points(sent)} ${x(days - 1)},186`, fill: "#def2ff" });
-    svg("polyline", { points: points(sent), fill: "none", stroke: "#247eac", "stroke-width": 2.6, "stroke-linejoin": "round" });
-    svg("polyline", { points: points(replies), fill: "none", stroke: "#172630", "stroke-width": 2, "stroke-dasharray": "4 5" });
-
-    const weekdays = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
-    sent.forEach((n, i) => {
-      svg("circle", { cx: x(i), cy: y(n), r: 3, fill: "#fbfdff", stroke: "#247eac", "stroke-width": 1.6 });
-      if (isWeek || i % 2 === 0 || (i === days - 1 && width > 420)) {
-        svg("text", { x: x(i), y: 205, "text-anchor": "middle" }, isWeek ? weekdays[i] : `D${i + 1}`);
-      }
-    });
-  }
-
-  range.addEventListener("change", drawActivity);
-  showContacts("all");
-  drawActivity();
-  new ResizeObserver(drawActivity).observe(chart);
+  range.addEventListener("change",drawActivity);
+  render();drawActivity();
+  if(location.hash==="#leads")showContacts("leads");
+  if(location.hash==="#followups")showContacts("overdue");
+  if("ResizeObserver" in window)new ResizeObserver(drawActivity).observe(chart);
 </script>
 </body>
 </html>
