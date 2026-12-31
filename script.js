@@ -169,7 +169,15 @@ if (refineButton) {
     input.setSelectionRange(input.value.length, input.value.length);
   });
 }
-$("#view-evidence").addEventListener("click",()=>{$("#evidence").focus();$("#evidence").scrollIntoView({block:"nearest",behavior:"smooth"})});
+const viewEvidenceButton = $("#view-evidence");
+if (viewEvidenceButton) {
+  viewEvidenceButton.addEventListener("click", () => {
+    const evidencePanel = $("#evidence");
+    if (!evidencePanel) return;
+    evidencePanel.focus();
+    evidencePanel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  });
+}
 $("#share").addEventListener("click",async()=>{const text=[currentTitle,...currentConversation.map(m=>(m.role==="user"?"You: ":"Relay: ")+m.text)].join("\n\n");try{await navigator.clipboard.writeText(text);status.textContent="Conversation copied"}catch{$("#preview-title").textContent="Copy conversation";$("#preview-body").textContent=text;dialog.showModal()}});
 renderSavedChats();renderConversation();
 const composePrompt = new URLSearchParams(location.search).get("compose");
