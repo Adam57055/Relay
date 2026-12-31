@@ -444,9 +444,11 @@ nav button[aria-pressed="true"],
       row.insertCell().textContent=item.channel;
       const badge=document.createElement("span");badge.className="badge"+(item.kind==="overdue"?" overdue":"");badge.textContent=labelFor(item.kind);row.insertCell().append(badge);
       row.insertCell().textContent=new Date(item.updatedAt).toLocaleDateString();
+      const actionCell=row.insertCell();
       const action=document.createElement("button");action.className="action";action.type="button";action.textContent="Open record ↗";
       action.addEventListener("click",()=>{ $("#detail-label").textContent=labelFor(item.kind);$("#detail-title").textContent=item.name;$("#detail-body").textContent=item.notes||"No notes have been added.";detail.showModal();});
-      row.insertCell().append(action);
+      const draft=document.createElement("a");draft.className="action";draft.style.display="block";draft.href="index.html?compose="+encodeURIComponent("Help me draft a personalized outreach message to "+item.name+". Context: "+(item.notes||"No additional context yet")+". Ask me for any missing details before writing.");draft.textContent="Draft outreach ↗";
+      actionCell.append(action,draft);
     });
   }
   function render(){
