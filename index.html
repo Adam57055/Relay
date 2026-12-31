@@ -17,6 +17,7 @@
     .top-actions .nav-action.primary { color:#170d07; background:linear-gradient(135deg,#ffb078,#ff873d); border-color:#ff9a59; box-shadow:0 4px 15px #ff873d20; }
     .top-actions .nav-action.primary:hover { box-shadow:0 8px 25px #ff873d45; }
     @media (max-width:650px) { .topbar { flex-wrap:wrap; gap:10px; } .top-actions { margin-left:auto; flex-wrap:wrap; } .top-actions .nav-action { min-height:34px; padding:0 10px; font-size:10px; } }
+    @media (prefers-reduced-motion: reduce) { .top-actions .nav-action, .top-actions .nav-action::before { transition:none; } .top-actions .nav-action:hover { transform:none; } }
   </style>
 
   <script src="script.js" defer></script>
