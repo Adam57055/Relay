@@ -105,7 +105,7 @@
       const password=document.querySelector("#password");
       const submit=document.querySelector("#submit-button");
       const message=document.querySelector("#auth-message");
-      let mode="login",client=null;
+      let mode="login",client=null,ready=false;\n      submit.disabled=true;\n      say("Connecting to secure account service…");
       const say=(text,error=false)=>{message.textContent=text;message.style.color=error?"#ff8d8d":"#aaa"};
       function setMode(next){
         mode=next;const signup=mode==="signup";
@@ -127,10 +127,10 @@
           client=window.supabase.createClient(config.url,config.key);
           const {data,error}=await client.auth.getSession();if(error)throw error;
           if(data.session){say("You are already signed in. Open your workspace.");submit.textContent="OPEN WORKSPACE ↗";submit.type="button";submit.addEventListener("click",()=>location.href="index.html");}
-        }catch(error){say(error.message||"Account service unavailable.",true);}
+        }catch(error){ready=false;submit.disabled=true;say("Connection failed: "+(error.message||"Account service unavailable.")+" Check the latest Vercel deployment and environment variables, then refresh.",true);}
       }
       form.addEventListener("submit",async event=>{
-        event.preventDefault();if(!client)return say("Account service is still connecting. Please try again.",true);
+        event.preventDefault();if(!ready||!client)return say("The account service is not connected yet. Refresh the page after the connection error is resolved.",true);
         const data=new FormData(form),email=String(data.get("email")||"").trim(),pass=String(data.get("password")||"");
         submit.disabled=true;say(mode==="signup"?"Creating your account…":"Signing in…");
         try{
