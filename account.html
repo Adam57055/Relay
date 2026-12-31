@@ -133,7 +133,7 @@
       signupTab.addEventListener("click", () => setMode("signup"));
 
       async function init() {
-        submit.disabled = true;
+        submit.disabled = false;
         say("Connecting to secure account service…");
         try {
           if (!window.supabase?.createClient) {
@@ -162,7 +162,7 @@
           }
         } catch (error) {
           ready = false;
-          submit.disabled = true;
+          submit.disabled = false;
           say("Connection failed: " + (error.message || "Account service unavailable.") +
             " Check the Vercel deployment and Supabase environment variables, then refresh.", true);
         }
@@ -213,7 +213,7 @@
         } catch (error) {
           say(error.message || "Could not complete that request.", true);
         } finally {
-          submit.disabled = !ready;
+          submit.disabled = false;
         }
       });
 
