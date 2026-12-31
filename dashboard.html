@@ -8,6 +8,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
+  .top-actions { display:flex; align-items:center; justify-content:flex-end; gap:10px; }
+  .nav-action { position:relative; isolation:isolate; overflow:hidden; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:39px; padding:0 15px; border:1px solid #57402f; border-radius:8px; color:#fff4e9; background:#211a15; text-decoration:none; font:600 11px/1 "Roboto Mono",monospace; letter-spacing:.01em; transition:transform .22s ease, border-color .22s ease, box-shadow .22s ease, background .22s ease; }
+  .nav-action::before { content:""; position:absolute; z-index:-1; inset:0; background:linear-gradient(110deg,transparent 15%,#ff873d55 50%,transparent 85%); transform:translateX(-120%); transition:transform .55s ease; }
+  .nav-action:hover { transform:translateY(-2px); border-color:#ff873d; box-shadow:0 7px 22px #ff873d25; background:#2b1d14; }
+  .nav-action:hover::before { transform:translateX(120%); }
+  .nav-action.primary { color:#170d07; background:linear-gradient(135deg,#ffb078,#ff873d); border-color:#ff9a59; box-shadow:0 4px 15px #ff873d20; }
+  .nav-action.primary:hover { box-shadow:0 8px 25px #ff873d45; }
+  .nav-action .spark { color:#ffad79; font-size:14px; }
+  .nav-action.primary .spark { color:#301609; }
+  @media (max-width:760px) { .topbar { align-items:flex-start; flex-wrap:wrap; } .top-actions { flex-wrap:wrap; } .nav-action { min-height:35px; padding:0 10px; font-size:10px; } }
   :root {
     --ink: #11171c;
     --sky: #a7defc;
@@ -291,6 +301,10 @@ nav button[aria-pressed="true"],
   <main>
     <header class="topbar">
       <span>Workspace / <b>Overview</b></span>
+      <div class="top-actions">
+        <a class="nav-action" href="index.html"><span aria-hidden="true">←</span> Return to chat</a>
+        <button class="nav-action primary" type="button" data-account-open><span class="spark" aria-hidden="true">✦</span> Login / Sign up</button>
+      </div>
       <label><span class="sr-only">Activity date range</span>
         <select id="range">
           <option value="7">Last 7 days</option>
@@ -397,6 +411,13 @@ nav button[aria-pressed="true"],
   </main>
 </div>
 
+<dialog id="account-dialog" aria-labelledby="account-title">
+  <span class="eyebrow">RELAY ACCOUNT</span>
+  <h2 id="account-title">Your workspace, connected.</h2>
+  <p>Sign-in and account creation will be available when authentication is connected to this workspace.</p>
+  <form method="dialog"><button class="close" autofocus>Close</button></form>
+</dialog>
+
 <dialog id="details" aria-labelledby="detail-title">
   <span class="eyebrow" id="detail-label"></span>
   <h2 id="detail-title"></h2>
@@ -406,6 +427,8 @@ nav button[aria-pressed="true"],
 </dialog>
 
 <script>
+  document.querySelectorAll("[data-account-open]").forEach(button => button.addEventListener("click", () => document.querySelector("#account-dialog").showModal()));
+
   const contacts = [
     ["Maya Chen · Orbit Labs", "Email", "replies", "New reply", "12m ago",
       "Review reply", "Maya asked for a quick overview of the spring launch campaign and proposed a call next week."],
