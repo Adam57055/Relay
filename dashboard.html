@@ -18,6 +18,7 @@
   .nav-action .spark { color:#ffad79; font-size:14px; }
   .nav-action.primary .spark { color:#301609; }
   @media (max-width:760px) { .topbar { align-items:flex-start; flex-wrap:wrap; } .top-actions { flex-wrap:wrap; } .nav-action { min-height:35px; padding:0 10px; font-size:10px; } }
+  @media (prefers-reduced-motion: reduce) { .nav-action, .nav-action::before { transition:none; } .nav-action:hover { transform:none; } }
   :root {
     --ink: #11171c;
     --sky: #a7defc;
@@ -301,16 +302,16 @@ nav button[aria-pressed="true"],
   <main>
     <header class="topbar">
       <span>Workspace / <b>Overview</b></span>
-      <div class="top-actions">
-        <a class="nav-action" href="index.html"><span aria-hidden="true">←</span> Return to chat</a>
-        <button class="nav-action primary" type="button" data-account-open><span class="spark" aria-hidden="true">✦</span> Login / Sign up</button>
-      </div>
       <label><span class="sr-only">Activity date range</span>
         <select id="range">
           <option value="7">Last 7 days</option>
           <option value="14">Last 14 days</option>
         </select>
       </label>
+      <div class="top-actions">
+        <a class="nav-action" href="index.html"><span aria-hidden="true">←</span> Return to chat</a>
+        <button class="nav-action primary" type="button" data-account-open><span class="spark" aria-hidden="true">✦</span> Login / Sign up</button>
+      </div>
     </header>
     <div class="sections">
       <section class="hero" aria-labelledby="title">
