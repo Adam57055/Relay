@@ -41,7 +41,7 @@ async function generateWithGroq(messages, mode) {
   if (!apiKey) return null;
 
   const useBrowserSearch = mode === 'research';
-  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+  const requestGroq = async (withSearch) => fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -53,12 +53,27 @@ async function generateWithGroq(messages, mode) {
       max_completion_tokens: 4096,
       reasoning_effort: 'medium',
       stream: false,
-      ...(useBrowserSearch ? {
+      ...(withSearch ? {
         tools: [{ type: 'browser_search' }],
-        tool_choice: 'required'
+        tool_choice: 'auto'
       } : {})
     })
   });
+
+  let response;
+  let searchFallback = false;
+  try {
+    response = await requestGroq(useBrowserSearch);
+    if (!response.ok && useBrowserSearch && (response.status >= 500 || response.status === 400 || response.status === 422)) {
+      // Keep Relay usable if the browser-search tool is temporarily unavailable or rejected.
+      response = await requestGroq(false);
+      searchFallback = true;
+    }
+  } catch (networkError) {
+    if (!useBrowserSearch) throw networkError;
+    response = await requestGroq(false);
+    searchFallback = true;
+  }
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -66,14 +81,14 @@ async function generateWithGroq(messages, mode) {
     const error = new Error(response.status === 429
       ? 'Groq rate or token limit reached. Review usage in the Groq console.'
       : detail);
-    error.status = response.status;
+    error.status = response.status >= 500 ? 502 : response.status;
     throw error;
   }
   const answer = data?.choices?.[0]?.message?.content;
   if (typeof answer !== 'string' || !answer.trim()) {
     throw new Error('Groq returned an empty response.');
   }
-  return answer.trim();
+  return { text: answer.trim(), searchFallback };
 }
 
 module.exports = async function handler(req, res) {
@@ -108,23 +123,29 @@ module.exports = async function handler(req, res) {
   ];
 
   try {
-    const answer = await generateWithGroq(messages, mode);
-    if (!answer) {
+    const generated = await generateWithGroq(messages, mode);
+    if (!generated) {
       return res.status(503).json({
         error: 'Relay is not configured yet. Add GROQ_API_KEY in Vercel Environment Variables.'
       });
     }
 
+    const answer = generated.text;
+    const responseText = generated.searchFallback
+      ? 'Note: Live web search was temporarily unavailable, so this response was generated without verified live sources.\n\n' + answer
+      : answer;
+
     return res.status(200).json({
-      text: answer,
+      text: responseText,
       sources: [],
       mode,
-      research_available: mode === 'research',
+      research_available: mode === 'research' && !generated.searchFallback,
       synthesis_available: true,
-      research_providers: mode === 'research' ? ['Groq browser search'] : []
+      research_providers: mode === 'research' && !generated.searchFallback ? ['Groq browser search'] : []
     });
   } catch (error) {
-    return res.status(error.status || 502).json({
+    const statusCode = error.status && error.status < 500 ? error.status : 502;
+    return res.status(statusCode).json({
       error: error.message || 'Relay could not complete the request.'
     });
   }
