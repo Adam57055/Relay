@@ -21,6 +21,19 @@
   </style>
 
   <script src="script.js" defer></script>
+  <script>
+    // Remove an accidental standalone "/n" text node if one is present at the top of the page.
+    document.addEventListener("DOMContentLoaded", () => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(node => {
+        if (/^\\s*\\/n(?:\\s|$)/.test(node.nodeValue)) {
+          node.nodeValue = node.nodeValue.replace(/^(\\s*)\\/n/, "$1");
+        }
+      });
+    });
+  </script>
   <style>
 .sidebar-nav{display:grid;gap:5px;margin:4px 0 22px}.sidebar-nav a{display:flex;justify-content:space-between;gap:10px;padding:11px 0;color:var(--text);text-decoration:none;border-bottom:1px solid transparent}.sidebar-nav a:hover,.sidebar-nav a[aria-current=page]{color:var(--paper);border-color:var(--line)}.sidebar-nav span{color:var(--muted);font-size:11px}.saved{min-height:80px}.chat{display:block;width:100%;text-align:left;padding:10px;border:0;background:transparent;border-radius:7px}.chat.selected,.chat:hover{background:#252321}.welcome{padding:34px 0 18px;max-width:760px}.welcome h2{font-size:22px;margin:18px 0 8px}.welcome p{max-width:65ch;color:var(--text);opacity:.85}.welcome-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}.welcome-actions button{border-color:#a36a50}.message{margin:18px 0}.user-message .bubble{margin:0 0 0 auto}.assistant-message .local-reply{margin:8px 0}.right-content .action-row{display:grid}.right-content .action-row button{width:100%}.rightbar .evidence{padding-bottom:20px}.sidebar-nav a{font-size:12px}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
