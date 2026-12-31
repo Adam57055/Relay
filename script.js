@@ -101,8 +101,18 @@ function renderFormattedResponse(container,text) {
   for(const raw of String(text||"").replace(/\r\n?/g,"\n").split("\n")){
     const line=raw.trim();
     if(!line){flush();close();continue}
+    // Treat Markdown divider lines as spacing, not visible separator rules.
+    if(/^(?:-{3,}|_{3,}|\*\s*\*\s*\*)$/.test(line)){flush();close();continue}
     const heading=line.match(/^(#{1,3})\s+(.+)$/);
-    if(heading){flush();close();const h=document.createElement(heading[1].length===1?"h3":"h4");h.className="response-heading";appendInlineText(h,heading[2]);container.append(h);continue}
+    const boldHeading=line.match(/^\*\*(.+?)\*\*:?$/);
+    if(heading||boldHeading){
+      flush();close();
+      const h=document.createElement("h3");
+      h.className="response-heading";
+      appendInlineText(h,heading?heading[2]:boldHeading[1]);
+      container.append(h);
+      continue;
+    }
     const bullet=line.match(/^[-*•]\s+(.+)$/), numbered=line.match(/^\d+[.)]\s+(.+)$/);
     if(bullet||numbered){flush();const ordered=!!numbered;if(!list||list.tagName.toLowerCase()!==(ordered?"ol":"ul")){close();list=document.createElement(ordered?"ol":"ul");list.className="response-list"}const li=document.createElement("li");appendInlineText(li,(bullet||numbered)[1]);list.append(li);continue}
     close();paragraph.push(line);
