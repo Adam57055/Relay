@@ -1,0 +1,150 @@
+(() => {
+  const dialog = document.querySelector("#account-dialog");
+  if (!dialog) return;
+
+  let client = null;
+  let mode = "login";
+  let currentUser = null;
+
+  dialog.innerHTML = `
+    <span class="eyebrow">RELAY ACCOUNT</span>
+    <h2 id="account-title">Welcome to Relay.</h2>
+    <p id="auth-description">Sign in to your workspace or create an account.</p>
+    <form id="relay-auth-form">
+      <label class="form-field" id="auth-name-wrap" hidden>Full name
+        <input name="full_name" autocomplete="name" maxlength="100" placeholder="Your name">
+      </label>
+      <label class="form-field">Email
+        <input name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+      </label>
+      <label class="form-field">Password
+        <input name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">
+      </label>
+      <p id="auth-message" role="status" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button type="button" class="close" id="auth-switch">Create account</button>
+        <button type="submit" class="close" id="auth-submit">Sign in</button>
+      </div>
+    </form>
+    <div class="dialog-actions" style="margin-top:12px">
+      <button type="button" class="close" id="auth-signout" hidden>Sign out</button>
+      <button type="button" class="close" id="auth-close">Close</button>
+    </div>`;
+
+  const form = dialog.querySelector("#relay-auth-form");
+  const nameWrap = dialog.querySelector("#auth-name-wrap");
+  const message = dialog.querySelector("#auth-message");
+  const submit = dialog.querySelector("#auth-submit");
+  const switchButton = dialog.querySelector("#auth-switch");
+  const signout = dialog.querySelector("#auth-signout");
+  const description = dialog.querySelector("#auth-description");
+
+  function showMessage(text, error = false) {
+    message.textContent = text;
+    message.style.color = error ? "#ff9b82" : "var(--muted, #bdb1a8)";
+  }
+
+  function renderUser(user) {
+    currentUser = user || null;
+    document.querySelectorAll("[data-account-open]").forEach(button => {
+      button.textContent = user ? (user.email || "Account") : "Login / Sign up";
+      button.setAttribute("aria-label", user ? "Account settings" : "Login or sign up");
+    });
+    if (user) {
+      dialog.querySelector("#account-title").textContent = "Your Relay account";
+      description.textContent = user.email || "You are signed in.";
+      form.hidden = true;
+      switchButton.hidden = true;
+      signout.hidden = false;
+      showMessage("Signed in successfully.");
+    } else {
+      dialog.querySelector("#account-title").textContent = "Welcome to Relay.";
+      description.textContent = "Sign in to your workspace or create an account.";
+      form.hidden = false;
+      switchButton.hidden = false;
+      signout.hidden = true;
+      setMode("login");
+    }
+  }
+
+  function setMode(next) {
+    mode = next;
+    const signup = mode === "signup";
+    nameWrap.hidden = !signup;
+    nameWrap.querySelector("input").required = signup;
+    form.querySelector('[name="password"]').autocomplete = signup ? "new-password" : "current-password";
+    submit.textContent = signup ? "Create account" : "Sign in";
+    switchButton.textContent = signup ? "Back to sign in" : "Create account";
+    showMessage("");
+  }
+
+  switchButton.addEventListener("click", () => setMode(mode === "login" ? "signup" : "login"));
+  dialog.querySelector("#auth-close").addEventListener("click", () => dialog.close());
+
+  async function initialize() {
+    try {
+      if (!window.supabase?.createClient) throw new Error("Supabase client library did not load. Refresh and try again.");
+      const response = await fetch("/api/supabase-config", { cache: "no-store" });
+      const config = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(config.error || "Could not load Supabase configuration.");
+      client = window.supabase.createClient(config.url, config.key);
+      const { data, error } = await client.auth.getSession();
+      if (error) throw error;
+      renderUser(data.session?.user || null);
+      client.auth.onAuthStateChange((_event, session) => renderUser(session?.user || null));
+    } catch (error) {
+      showMessage(error.message || "Supabase could not be initialized.", true);
+    }
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!client) return showMessage("Supabase is still connecting. Please try again in a moment.", true);
+    const data = new FormData(form);
+    const email = String(data.get("email") || "").trim();
+    const password = String(data.get("password") || "");
+    submit.disabled = true;
+    showMessage(mode === "signup" ? "Creating your account…" : "Signing in…");
+    try {
+      if (mode === "signup") {
+        const fullName = String(data.get("full_name") || "").trim();
+        const result = await client.auth.signUp({
+          email, password,
+          options: { data: { full_name: fullName } }
+        });
+        if (result.error) throw result.error;
+        if (!result.data.session) {
+          showMessage("Account created. Check your email for the confirmation link, then return here to sign in.");
+        } else {
+          renderUser(result.data.user);
+          showMessage("Account created and signed in.");
+        }
+      } else {
+        const result = await client.auth.signInWithPassword({ email, password });
+        if (result.error) throw result.error;
+        renderUser(result.data.user);
+        showMessage("Signed in successfully.");
+      }
+    } catch (error) {
+      showMessage(error.message || "Authentication failed. Please try again.", true);
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  signout.addEventListener("click", async () => {
+    if (!client) return;
+    const { error } = await client.auth.signOut();
+    if (error) showMessage(error.message, true);
+    else showMessage("You have signed out.");
+  });
+
+  document.querySelectorAll("[data-account-open]").forEach(button => {
+    button.addEventListener("click", () => {
+      if (currentUser) renderUser(currentUser);
+      else setMode("login");
+    });
+  });
+
+  initialize();
+})();
