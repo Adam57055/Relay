@@ -55,7 +55,7 @@ async function generateWithGroq(messages, mode) {
       stream: false,
       ...(withSearch ? {
         tools: [{ type: 'browser_search' }],
-        tool_choice: 'auto'
+        tool_choice: 'required'
       } : {})
     })
   });
@@ -94,6 +94,14 @@ async function generateWithGroq(messages, mode) {
 module.exports = async function handler(req, res) {
   try {
   res.setHeader('Cache-Control', 'no-store');
+
+  if (req.method === 'GET') {
+    return res.status(200).json({
+      ok: true,
+      configured: Boolean(process.env.GROQ_API_KEY),
+      provider: 'Groq'
+    });
+  }
 
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
