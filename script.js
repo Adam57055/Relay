@@ -51,14 +51,36 @@ function renderSavedChats() {
   } catch { $("#lead-count").textContent = "0"; $("#followup-count").textContent = "0"; }
 }
 function appendInlineText(parent, text) {
-  const pattern = /(\*\*[^*]+\*\*|\*[^*]+\*|\`[^\`]+\`)/g;
+  const pattern = /(\[[^\]]+\]\(https?:\/\/[^\s)]+\)|\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|https?:\/\/[^\s<>]+)/g;
   let last = 0;
   for (const match of text.matchAll(pattern)) {
-    if (match.index > last) parent.append(document.createTextNode(text.slice(last,match.index)));
-    const token=match[0], node=document.createElement(token.startsWith("`")?"code":token.startsWith("**")?"strong":"em");
-    node.textContent=token.startsWith("**")?token.slice(2,-2):token.slice(1,-1); parent.append(node); last=match.index+token.length;
+    if (match.index > last) parent.append(document.createTextNode(text.slice(last, match.index)));
+    const token = match[0];
+    if (token.startsWith("[")) {
+      const link = token.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+      if (link) {
+        const anchor = document.createElement("a");
+        anchor.href = link[2];
+        anchor.target = "_blank";
+        anchor.rel = "noopener noreferrer";
+        anchor.textContent = link[1];
+        parent.append(anchor);
+      }
+    } else if (/^https?:\/\//.test(token)) {
+      const anchor = document.createElement("a");
+      anchor.href = token.replace(/[.,;!?]+$/, "");
+      anchor.target = "_blank";
+      anchor.rel = "noopener noreferrer";
+      anchor.textContent = token;
+      parent.append(anchor);
+    } else {
+      const node = document.createElement(token.startsWith("`") ? "code" : token.startsWith("**") ? "strong" : "em");
+      node.textContent = token.startsWith("**") ? token.slice(2, -2) : token.slice(1, -1);
+      parent.append(node);
+    }
+    last = match.index + token.length;
   }
-  if(last<text.length) parent.append(document.createTextNode(text.slice(last)));
+  if (last < text.length) parent.append(document.createTextNode(text.slice(last)));
 }
 function renderFormattedResponse(container,text) {
   let paragraph=[], list=null;
