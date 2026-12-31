@@ -97,55 +97,126 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     (() => {
-      const form=document.querySelector("#auth-form");
-      const loginTab=document.querySelector("#login-tab");
-      const signupTab=document.querySelector("#signup-tab");
-      const nameField=document.querySelector("#name-field");
-      const nameInput=document.querySelector("#full-name");
-      const password=document.querySelector("#password");
-      const submit=document.querySelector("#submit-button");
-      const message=document.querySelector("#auth-message");
-      let mode="login",client=null,ready=false;\n      submit.disabled=true;\n      say("Connecting to secure account service…");
-      const say=(text,error=false)=>{message.textContent=text;message.style.color=error?"#ff8d8d":"#aaa"};
-      function setMode(next){
-        mode=next;const signup=mode==="signup";
-        loginTab.setAttribute("aria-pressed",String(!signup));signupTab.setAttribute("aria-pressed",String(signup));
-        nameField.hidden=!signup;nameInput.required=signup;
-        password.autocomplete=signup?"new-password":"current-password";
-        submit.textContent=signup?"CREATE ACCOUNT ↗":"SIGN IN ↗";
-        document.querySelector("#form-title").textContent=signup?"Create your Relay account":"Your account";
-        say(signup?"Set up your Relay workspace.":"Connect to your Relay workspace.");
+      const form = document.querySelector("#auth-form");
+      const loginTab = document.querySelector("#login-tab");
+      const signupTab = document.querySelector("#signup-tab");
+      const nameField = document.querySelector("#name-field");
+      const nameInput = document.querySelector("#full-name");
+      const emailInput = document.querySelector("#email");
+      const passwordInput = document.querySelector("#password");
+      const submit = document.querySelector("#submit-button");
+      const message = document.querySelector("#auth-message");
+      let mode = "login";
+      let client = null;
+      let ready = false;
+      let signedIn = false;
+
+      const say = (text, error = false) => {
+        message.textContent = text;
+        message.style.color = error ? "#ff8d8d" : "#aaa";
+      };
+
+      function setMode(next) {
+        mode = next;
+        const signup = mode === "signup";
+        loginTab.setAttribute("aria-pressed", String(!signup));
+        signupTab.setAttribute("aria-pressed", String(signup));
+        nameField.hidden = !signup;
+        nameInput.required = signup;
+        passwordInput.autocomplete = signup ? "new-password" : "current-password";
+        submit.textContent = signup ? "CREATE ACCOUNT ↗" : "SIGN IN ↗";
+        document.querySelector("#form-title").textContent = signup ? "Create your Relay account" : "Your account";
+        say(signup ? "Create an account to save your Relay workspace." : "Sign in to your Relay workspace.");
       }
-      loginTab.addEventListener("click",()=>setMode("login"));
-      signupTab.addEventListener("click",()=>setMode("signup"));
-      async function init(){
-        try{
-          if(!window.supabase?.createClient)throw new Error("The account service could not load. Refresh and try again.");
-          const response=await fetch("/api/supabase-config",{cache:"no-store"});
-          const config=await response.json().catch(()=>({}));
-          if(!response.ok)throw new Error(config.error||"Could not load account settings.");
-          client=window.supabase.createClient(config.url,config.key);
-          const {data,error}=await client.auth.getSession();if(error)throw error;
-          if(data.session){say("You are already signed in. Open your workspace.");submit.textContent="OPEN WORKSPACE ↗";submit.type="button";submit.addEventListener("click",()=>location.href="index.html");}
-        }catch(error){ready=false;submit.disabled=true;say("Connection failed: "+(error.message||"Account service unavailable.")+" Check the latest Vercel deployment and environment variables, then refresh.",true);}
-      }
-      form.addEventListener("submit",async event=>{
-        event.preventDefault();if(!ready||!client)return say("The account service is not connected yet. Refresh the page after the connection error is resolved.",true);
-        const data=new FormData(form),email=String(data.get("email")||"").trim(),pass=String(data.get("password")||"");
-        submit.disabled=true;say(mode==="signup"?"Creating your account…":"Signing in…");
-        try{
-          if(mode==="signup"){
-            const result=await client.auth.signUp({email,password:pass,options:{data:{full_name:String(data.get("full_name")||"").trim()}}});
-            if(result.error)throw result.error;
-            if(!result.data.session)say("Account created. Check your email for a confirmation link, then sign in.");
-            else{say("Account created. Opening your workspace…");location.href="index.html";}
-          }else{
-            const result=await client.auth.signInWithPassword({email,password:pass});if(result.error)throw result.error;
-            say("Signed in. Opening your workspace…");location.href="index.html";
+
+      loginTab.addEventListener("click", () => setMode("login"));
+      signupTab.addEventListener("click", () => setMode("signup"));
+
+      async function init() {
+        submit.disabled = true;
+        say("Connecting to secure account service…");
+        try {
+          if (!window.supabase?.createClient) {
+            throw new Error("The Supabase client library did not load. Check your connection and refresh.");
           }
-        }catch(error){say(error.message||"Could not complete that request.",true);}
-        finally{submit.disabled=false;}
+
+          const response = await fetch("/api/supabase-config", { cache: "no-store" });
+          const config = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(config.error || "Could not load Supabase settings.");
+          if (typeof config.url !== "string" || typeof config.key !== "string" || !config.url || !config.key) {
+            throw new Error("Supabase settings are incomplete. Check the Vercel environment variables.");
+          }
+
+          client = window.supabase.createClient(config.url, config.key);
+          const { data, error } = await client.auth.getSession();
+          if (error) throw error;
+
+          ready = true;
+          signedIn = Boolean(data.session);
+          submit.disabled = false;
+          if (signedIn) {
+            submit.textContent = "OPEN WORKSPACE ↗";
+            say("You are signed in. Open your Relay workspace.");
+          } else {
+            setMode(mode);
+          }
+        } catch (error) {
+          ready = false;
+          submit.disabled = true;
+          say("Connection failed: " + (error.message || "Account service unavailable.") +
+            " Check the Vercel deployment and Supabase environment variables, then refresh.", true);
+        }
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!ready || !client) {
+          say("The account service is not connected. Resolve the connection error above, then refresh.", true);
+          return;
+        }
+        if (signedIn) {
+          location.href = "dashboard.html";
+          return;
+        }
+
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+        submit.disabled = true;
+        say(mode === "signup" ? "Creating your account…" : "Signing in…");
+
+        try {
+          if (mode === "signup") {
+            const fullName = nameInput.value.trim();
+            const { data, error } = await client.auth.signUp({
+              email,
+              password,
+              options: { data: { full_name: fullName } }
+            });
+            if (error) throw error;
+
+            if (data.session) {
+              say("Account created. Opening your workspace…");
+              location.href = "dashboard.html";
+            } else {
+              setMode("login");
+              emailInput.value = email;
+              passwordInput.value = "";
+              say("Account created. Check your email for the confirmation link, then sign in.");
+            }
+          } else {
+            const { data, error } = await client.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+            if (!data.session) throw new Error("Sign-in did not return a session. Please try again.");
+            say("Signed in. Opening your workspace…");
+            location.href = "dashboard.html";
+          }
+        } catch (error) {
+          say(error.message || "Could not complete that request.", true);
+        } finally {
+          submit.disabled = !ready;
+        }
       });
+
       init();
     })();
   </script>
