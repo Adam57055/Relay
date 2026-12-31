@@ -8,6 +8,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+<style>
+    .top-actions { display:flex; align-items:center; gap:10px; }
+    .top-actions .nav-action { position:relative; isolation:isolate; overflow:hidden; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:38px; padding:0 14px; border:1px solid #514034; border-radius:8px; color:#f8eee5; background:#211a15; text-decoration:none; font:600 11px/1 "Roboto Mono",monospace; transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,background .22s ease; }
+    .top-actions .nav-action::before { content:""; position:absolute; z-index:-1; inset:0; background:linear-gradient(110deg,transparent 15%,#ff873d55 50%,transparent 85%); transform:translateX(-120%); transition:transform .55s ease; }
+    .top-actions .nav-action:hover { transform:translateY(-2px); border-color:#ff873d; box-shadow:0 7px 22px #ff873d25; background:#2b1d14; }
+    .top-actions .nav-action:hover::before { transform:translateX(120%); }
+    .top-actions .nav-action.primary { color:#170d07; background:linear-gradient(135deg,#ffb078,#ff873d); border-color:#ff9a59; box-shadow:0 4px 15px #ff873d20; }
+    .top-actions .nav-action.primary:hover { box-shadow:0 8px 25px #ff873d45; }
+    @media (max-width:650px) { .topbar { flex-wrap:wrap; gap:10px; } .top-actions { margin-left:auto; flex-wrap:wrap; } .top-actions .nav-action { min-height:34px; padding:0 10px; font-size:10px; } }
+  </style>
+
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -58,15 +69,8 @@
         <div class="top-actions">
           <span class="muted" id="save-status" role="status">Auto-saved</span>
 
-          <!-- Dashboard redirect button -->
-          <button
-            id="dashboard-redirect"
-            class="light"
-            type="button"
-            onclick="window.location.href='dashboard.html'">
-            ← Dashboard
-          </button>
-
+          <a class="nav-action" href="dashboard.html"><span aria-hidden="true">▦</span> Dashboard</a>
+          <button class="nav-action primary" type="button" data-account-open><span aria-hidden="true">✦</span> Login / Sign up</button>
           <button id="share">Share chat</button>
         </div>
       </header>
@@ -252,6 +256,13 @@
     </aside>
   </div>
 
+  <dialog id="account-dialog" aria-labelledby="account-title">
+    <span class="eyebrow">RELAY ACCOUNT</span>
+    <h2 id="account-title">Your workspace, connected.</h2>
+    <p>Sign-in and account creation will be available when authentication is connected to this workspace.</p>
+    <form method="dialog"><button class="light">Close</button></form>
+  </dialog>
+
   <dialog id="preview" aria-labelledby="preview-title">
     <h2 id="preview-title"></h2>
     <p id="preview-body"></p>
@@ -259,5 +270,8 @@
       <button class="light">Close</button>
     </form>
   </dialog>
+  <script>
+    document.querySelectorAll("[data-account-open]").forEach(button => button.addEventListener("click", () => document.querySelector("#account-dialog").showModal()));
+  </script>
 </body>
 </html>
