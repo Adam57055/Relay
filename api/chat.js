@@ -127,7 +127,7 @@ module.exports = async function handler(req, res) {
     .filter((item) => item.content);
 
   const system = SYSTEM_INSTRUCTION + (mode === 'research'
-    ? '\n\nRESEARCH MODE: Groq built-in browser search is required for this request. Search the web, compare relevant results, and cross-check important claims. Do not use special citation markup. Instead, provide ordinary clickable direct URLs in a 'Sources' section at the end, and include relevant links near claims when useful. Prefer official and primary sources. State the date/context for time-sensitive facts. If sources do not support a conclusion, do not present it as verified. Never invent URLs; only include links actually returned by browser search.'
+    ? "\n\nRESEARCH MODE: Groq built-in browser search is required for this request. Search the web, compare relevant results, and cross-check important claims. Do not use special citation markup. Instead, provide ordinary clickable direct URLs in a 'Sources' section at the end, and include relevant links near claims when useful. Prefer official and primary sources. State the date/context for time-sensitive facts. If sources do not support a conclusion, do not present it as verified. Never invent URLs; only include links actually returned by browser search."
     : '\n\nDRAFT MODE: Focus on producing polished, actionable work. Do not claim to have performed live research or verified current facts. If the user asks for factual claims that need checking, tell them to switch to Research mode.');
 
   const messages = [
