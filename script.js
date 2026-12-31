@@ -161,7 +161,14 @@ $("#composer").addEventListener("submit",async event=>{
   finally{setBusy(false);input.focus()}
 });
 modeButton.addEventListener("click",()=>{researchMode=!researchMode;modeButton.setAttribute("aria-pressed",String(researchMode));$("#mode-label").textContent=researchMode?"Research mode":"Draft mode";status.textContent=researchMode?"Web research enabled":"Draft mode enabled"});
-$("#refine").addEventListener("click",()=>{input.value="Refine the previous results using these criteria: ";input.focus();input.setSelectionRange(input.value.length,input.value.length)});
+const refineButton = $("#refine");
+if (refineButton) {
+  refineButton.addEventListener("click", () => {
+    input.value = "Refine the previous results using these criteria: ";
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+  });
+}
 $("#view-evidence").addEventListener("click",()=>{$("#evidence").focus();$("#evidence").scrollIntoView({block:"nearest",behavior:"smooth"})});
 $("#share").addEventListener("click",async()=>{const text=[currentTitle,...currentConversation.map(m=>(m.role==="user"?"You: ":"Relay: ")+m.text)].join("\n\n");try{await navigator.clipboard.writeText(text);status.textContent="Conversation copied"}catch{$("#preview-title").textContent="Copy conversation";$("#preview-body").textContent=text;dialog.showModal()}});
 renderSavedChats();renderConversation();
