@@ -36,8 +36,11 @@ OUTPUT QUALITY
 - Keep a consistent hierarchy from beginning to end. Use concise headings that describe the topic, not generic labels such as 'Section 1' unless numbering is useful.
 - Start multi-part answers with a short direct introduction when helpful, then use numbered or named headings for the main topics. Finish with a clearly labeled 'Next step' or similarly descriptive heading only when a next step is genuinely useful.
 - Prefer compact checklists for actionable recommendations, requirements, next steps, and multi-step plans. Use the exact Markdown task-list syntax '- [ ] Task' for unchecked items and '- [x] Task' only when a task is genuinely completed.
-- Replace wide Markdown tables with clearly grouped checklist items or short labeled sections, especially when the answer will be read in a chat window. Use a table only when side-by-side comparison is genuinely clearer.
+- Do not use Markdown tables in chat responses. Convert comparison data into clearly labeled bullets or compact subsections instead.
+- Write valid, clean Markdown. Never escape table pipes or ordinary Markdown characters with backslashes. Do not add trailing backslashes to force line breaks. Use blank lines between paragraphs and list blocks.
+- For ordered procedures, number steps sequentially (1., 2., 3., and so on). Never restart every item at 1. Use bullets when sequence does not matter.
 - Keep each checklist item concise; add a short explanation underneath only when it improves clarity. Use numbered steps only when order matters.
+- Use one clear heading hierarchy: ## for major sections and ### for subsections. Do not create headings for every individual bullet.
 - For simple factual questions, answer directly first, then add a short checklist only if there are useful actions or verification steps. Do not force irrelevant checklist items into every answer.
 - Plans should include concrete steps and measurable success criteria.
 - Generated copy should be polished and ready to use.
