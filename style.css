@@ -16,6 +16,31 @@
   h1, h2, p, dl, dd, ul { margin: 0; }
   h1, h2, strong { font-weight: 400; color: var(--paper); }
   button, input, textarea { font: inherit; color: inherit; }
+
+  /* Consistent, smooth interaction states for all form fields */
+  input, textarea, select {
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: rgb(0 0 0 / 10%);
+    outline: none;
+    box-shadow: none;
+    transition:
+      border-color .22s ease,
+      box-shadow .22s ease,
+      background-color .22s ease,
+      color .22s ease;
+  }
+  input:hover, textarea:hover, select:hover {
+    border-color: #625047;
+    background-color: rgb(255 255 255 / 3%);
+  }
+  input:focus, textarea:focus, select:focus,
+  input:focus-visible, textarea:focus-visible, select:focus-visible {
+    border-color: #a36a50;
+    outline: none;
+    box-shadow: 0 0 0 1px rgb(163 106 80 / 18%), 0 5px 16px rgb(0 0 0 / 12%);
+    background-color: #242221;
+  }
   button {
     padding: 12px;
     border: 1px solid var(--line);
