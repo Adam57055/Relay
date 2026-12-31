@@ -113,7 +113,7 @@ function renderFormattedResponse(container,text) {
       container.append(h);
       continue;
     }
-    const checklist=line.match(/^[-*]\\s+\\[([ xX])\\]\\s+(.+)$/);
+    const checklist=line.match(/^[-*]\s+\\[([ xX])\\]\s+(.+)$/);
     if(checklist){
       flush();
       if(!list||list.className!=="response-checklist"){close();list=document.createElement("ul");list.className="response-checklist"}
@@ -129,7 +129,7 @@ function renderFormattedResponse(container,text) {
       list.append(li);
       continue;
     }
-    const bullet=line.match(/^[-*•]\\s+(.+)$/), numbered=line.match(/^\\d+[.)]\\s+(.+)$/);
+    const bullet=line.match(/^[-*•]\s+(.+)$/), numbered=line.match(/^\\d+[.)]\s+(.+)$/);
     if(bullet||numbered){flush();const ordered=!!numbered;if(!list||list.tagName.toLowerCase()!==(ordered?"ol":"ul")){close();list=document.createElement(ordered?"ol":"ul");list.className="response-list"}const li=document.createElement("li");appendInlineText(li,(bullet||numbered)[1]);list.append(li);continue}
     close();paragraph.push(line);
   } flush();close();
