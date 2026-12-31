@@ -64,7 +64,7 @@ async function generateWithGroq(messages, mode) {
   let searchFallback = false;
   try {
     response = await requestGroq(useBrowserSearch);
-    if (!response.ok && useBrowserSearch && (response.status >= 500 || response.status === 400 || response.status === 422)) {
+    if (!response.ok && useBrowserSearch && ![401, 403, 429].includes(response.status)) {
       // Keep Relay usable if the browser-search tool is temporarily unavailable or rejected.
       response = await requestGroq(false);
       searchFallback = true;
@@ -92,6 +92,7 @@ async function generateWithGroq(messages, mode) {
 }
 
 module.exports = async function handler(req, res) {
+  try {
   res.setHeader('Cache-Control', 'no-store');
 
   if (req.method !== 'POST') {
@@ -99,7 +100,12 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed.' });
   }
 
-  const body = req.body || {};
+  let body = req.body || {};
+  if (typeof body === 'string') {
+    try { body = JSON.parse(body); }
+    catch { return res.status(400).json({ error: 'Request body must be valid JSON.' }); }
+  }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) body = {};
   const message = typeof body.message === 'string' ? body.message.trim() : '';
   const mode = body.mode === 'draft' ? 'draft' : 'research';
   const history = Array.isArray(body.history) ? body.history.slice(-12) : [];
@@ -148,5 +154,11 @@ module.exports = async function handler(req, res) {
     return res.status(statusCode).json({
       error: error.message || 'Relay could not complete the request.'
     });
+  }
+  } catch (error) {
+    console.error('[Relay API] Unhandled handler error:', error);
+    if (res && !res.headersSent) {
+      return res.status(500).json({ error: 'Relay hit an internal server error. Check the Vercel function logs.' });
+    }
   }
 };
