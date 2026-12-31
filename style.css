@@ -280,3 +280,37 @@
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
+
+
+/* Structured checklist styling for assistant responses */
+.local-reply .response-checklist {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  margin: 9px 0 20px;
+  padding: 0;
+}
+.local-reply .response-checklist li {
+  display: grid;
+  grid-template-columns: 17px minmax(0, 1fr);
+  align-items: start;
+  gap: 9px;
+  margin: 0;
+  line-height: 1.8;
+}
+.local-reply .checklist-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  margin-top: 4px;
+  border: 1px solid #79675d;
+  border-radius: 4px;
+  color: var(--paper);
+  font-size: 10px;
+  line-height: 1;
+}
+.local-reply .checklist-mark.is-checked {
+  border-color: #a36a50;
+  background: #a36a50;
+}
