@@ -50,6 +50,7 @@
     .primary:hover{background:#080808;color:#fff}
     .primary:disabled{opacity:.55;cursor:wait}
     .message{min-height:35px;margin:14px 0 0;color:#aaa;font-size:10px;line-height:1.7}
+    .consent{display:flex;align-items:flex-start;gap:10px;margin:16px 0 4px;color:#999;font-size:9px;line-height:1.8}.consent input{accent-color:#f3f3f3;margin-top:4px;flex:0 0 auto}.consent a{text-decoration:underline;text-underline-offset:3px;color:#eee}.consent-error{color:#ff8d8d;font-size:9px;min-height:14px;margin:4px 0}
     .fine{margin-top:22px;color:#666;font-size:9px;line-height:1.8}
     .fine a{text-decoration:underline;text-underline-offset:3px}
     footer{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--line);padding:20px 0;color:#666;font-size:9px;letter-spacing:.06em}
@@ -86,6 +87,7 @@
           <div class="field" id="name-field" hidden><label for="full-name">Full name</label><input id="full-name" name="full_name" autocomplete="name" maxlength="100" placeholder="Your name"></div>
           <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
           <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></div>
+          <label class="consent" id="consent-row" hidden><input id="terms-consent" type="checkbox"><span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a> and acknowledge the <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label><p class="consent-error" id="consent-error" aria-live="polite"></p>
           <button class="primary" id="submit-button" type="submit">SIGN IN ↗</button>
           <p class="message" id="auth-message" role="status" aria-live="polite">Connect to your Relay workspace.</p>
         </form>
@@ -106,6 +108,9 @@
       const passwordInput = document.querySelector("#password");
       const submit = document.querySelector("#submit-button");
       const message = document.querySelector("#auth-message");
+      const consentRow = document.querySelector("#consent-row");
+      const consent = document.querySelector("#terms-consent");
+      const consentError = document.querySelector("#consent-error");
       let mode = "login";
       let client = null;
       let ready = false;
@@ -122,6 +127,10 @@
         loginTab.setAttribute("aria-pressed", String(!signup));
         signupTab.setAttribute("aria-pressed", String(signup));
         nameField.hidden = !signup;
+        consentRow.hidden = !signup;
+        consent.required = signup;
+        consent.checked = false;
+        consentError.textContent = "";
         nameInput.required = signup;
         passwordInput.autocomplete = signup ? "new-password" : "current-password";
         submit.textContent = signup ? "CREATE ACCOUNT ↗" : "SIGN IN ↗";
@@ -181,6 +190,12 @@
 
         const email = emailInput.value.trim();
         const password = passwordInput.value;
+        if (mode === "signup" && !consent.checked) {
+          consentError.textContent = "Please accept the Terms of Service and acknowledge the Privacy Policy to create an account.";
+          consent.focus();
+          return;
+        }
+        consentError.textContent = "";
         submit.disabled = true;
         say(mode === "signup" ? "Creating your account…" : "Signing in…");
 
@@ -190,7 +205,7 @@
             const { data, error } = await client.auth.signUp({
               email,
               password,
-              options: { data: { full_name: fullName } }
+              options: { data: { full_name: fullName, terms_accepted_at: new Date().toISOString(), terms_version: "2026-12-31", privacy_policy_version: "2026-12-31" } }
             });
             if (error) throw error;
 
