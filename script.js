@@ -5,8 +5,8 @@ const $ = (selector) => document.querySelector(selector);
   const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
   nodes.forEach(node => {
-    if (/^\\s*\\/n(?:\\s|$)/.test(node.nodeValue)) {
-      node.nodeValue = node.nodeValue.replace(/^(\\s*)\\/n/, "$1");
+    if (/^\s*\/n(?:\s|$)/.test(node.nodeValue)) {
+      node.nodeValue = node.nodeValue.replace(/^(\s*)\/n/, "$1");
     }
   });
 }
@@ -94,7 +94,7 @@ function appendInlineText(parent, text) {
   if (last < text.length) parent.append(document.createTextNode(text.slice(last)));
 }
 function renderFormattedResponse(container,text) {
-  text = String(text || "").replace(/^\\/n(?:\\r?\\n)?/i, "");
+  text = String(text || "").replace(/^\/n(?:\r?\n)?/i, "");
   let paragraph=[], list=null;
   const flush=()=>{if(!paragraph.length)return;const p=document.createElement("p");p.className="response-paragraph";paragraph.forEach((line,i)=>{if(i)p.append(document.createElement("br"));appendInlineText(p,line)});container.append(p);paragraph=[]};
   const close=()=>{if(list){container.append(list);list=null}};
