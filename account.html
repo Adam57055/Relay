@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080808">
+  <title>Get noticed. — Relay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#080808;--fg:#f5f5f5;--muted:#858585;--line:#292929;--panel:#101010}
+    *{box-sizing:border-box}
+    html{min-height:100%;background:var(--bg);scroll-behavior:smooth}
+    body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font-family:"Roboto Mono",monospace}
+    a{color:inherit;text-decoration:none}
+    button,input{font:inherit}
+    .page{min-height:100vh;display:grid;grid-template-rows:auto 1fr auto;padding:0 6vw}
+    header{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+    .brand{font-size:15px;font-weight:700;letter-spacing:-.06em}
+    .brand-mark{display:inline-grid;place-items:center;width:25px;height:25px;margin-right:10px;border:1px solid #eee;border-radius:50%;font-size:13px}
+    .back{font-size:11px;color:#aaa;transition:color .2s}
+    .back:hover{color:#fff}
+    main{width:min(1180px,100%);margin:auto;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(310px,.8fr);gap:8vw;align-items:center;padding:76px 0}
+    .eyebrow{font-size:10px;letter-spacing:.16em;color:#999;text-transform:uppercase}
+    h1{font-size:clamp(52px,9vw,116px);line-height:.98;letter-spacing:-.105em;margin:26px 0 24px;font-weight:600}
+    .headline-line{display:block;overflow:hidden;padding:0 .12em .13em;margin-left:-.12em}
+    .headline-line span{display:block;animation:slide-up .9s cubic-bezier(.2,.75,.2,1) both}
+    .headline-line:nth-child(2) span{animation-delay:.14s}
+    @keyframes slide-up{from{transform:translateY(115%);opacity:0}to{transform:translateY(0);opacity:1}}
+    .intro{max-width:520px;color:#aaa;font-size:13px;line-height:1.9}
+    .ticker{margin-top:48px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:13px 0;white-space:nowrap;color:#777;font-size:10px;letter-spacing:.13em}
+    .ticker-track{display:inline-flex;gap:38px;min-width:max-content;animation:marquee 25s linear infinite}
+    .ticker-track span:after{content:"✳";margin-left:38px;color:#eee}
+    @keyframes marquee{to{transform:translateX(-50%)}}
+    .auth-card{border:1px solid #333;background:var(--panel);padding:30px;box-shadow:0 25px 90px #0008}
+    .card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:27px}
+    .card-title{font-size:14px;font-weight:600}
+    .status{font-size:9px;color:#aaa;letter-spacing:.1em}
+    .status:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#eee;margin:0 8px 1px 0}
+    .switch{display:grid;grid-template-columns:1fr 1fr;border:1px solid #333;padding:3px;margin-bottom:24px}
+    .switch button{border:0;background:transparent;color:#777;padding:11px 8px;font-size:10px;cursor:pointer}
+    .switch button[aria-pressed=true]{background:#f1f1f1;color:#080808}
+    .field{display:grid;gap:9px;margin:16px 0}
+    .field label{font-size:9px;color:#999;letter-spacing:.1em;text-transform:uppercase}
+    .field input{width:100%;background:#080808;border:1px solid #333;color:#fff;padding:14px 13px;outline:none;font-size:11px;border-radius:0;transition:border-color .2s}
+    .field input:focus{border-color:#eee}
+    .field input::placeholder{color:#555}
+    .primary{width:100%;margin-top:10px;background:#f3f3f3;color:#080808;border:1px solid #f3f3f3;padding:15px 12px;font-size:10px;font-weight:700;letter-spacing:.08em;cursor:pointer;transition:background .2s,color .2s}
+    .primary:hover{background:#080808;color:#fff}
+    .primary:disabled{opacity:.55;cursor:wait}
+    .message{min-height:35px;margin:14px 0 0;color:#aaa;font-size:10px;line-height:1.7}
+    .fine{margin-top:22px;color:#666;font-size:9px;line-height:1.8}
+    .fine a{text-decoration:underline;text-underline-offset:3px}
+    footer{display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--line);padding:20px 0;color:#666;font-size:9px;letter-spacing:.06em}
+    [hidden]{display:none!important}
+    @media(max-width:850px){main{grid-template-columns:1fr;gap:48px;padding:65px 0}.intro{max-width:600px}.ticker{margin-top:32px}.auth-card{width:min(100%,520px)}}
+    @media(max-width:520px){.page{padding:0 22px}header{height:68px}main{padding:52px 0}h1{font-size:clamp(50px,15vw,76px)}.auth-card{padding:22px}footer{font-size:8px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <a class="brand" href="index.html"><span class="brand-mark">R</span>RELAY</a>
+      <a class="back" href="index.html">← BACK TO RELAY</a>
+    </header>
+    <main>
+      <section aria-labelledby="hero-title">
+        <p class="eyebrow">A clearer signal for your business / 01</p>
+        <h1 id="hero-title"><span class="headline-line"><span>Get</span></span><span class="headline-line"><span>noticed.</span></span></h1>
+        <p class="intro">Build stronger connections, find your next opportunity, and move your marketing forward. Your workspace starts here.</p>
+        <div class="ticker" aria-label="Research, strategy, outreach, growth">
+          <div class="ticker-track" aria-hidden="true">
+            <span>RESEARCH</span><span>STRATEGY</span><span>OUTREACH</span><span>GROWTH</span><span>RESEARCH</span><span>STRATEGY</span><span>OUTREACH</span><span>GROWTH</span>
+          </div>
+        </div>
+      </section>
+      <section class="auth-card" aria-label="Relay account">
+        <div class="card-top"><span class="card-title" id="form-title">Your account</span><span class="status">SECURE ACCESS</span></div>
+        <div class="switch" role="group" aria-label="Account action">
+          <button type="button" id="login-tab" aria-pressed="true">SIGN IN</button>
+          <button type="button" id="signup-tab" aria-pressed="false">CREATE ACCOUNT</button>
+        </div>
+        <form id="auth-form">
+          <div class="field" id="name-field" hidden><label for="full-name">Full name</label><input id="full-name" name="full_name" autocomplete="name" maxlength="100" placeholder="Your name"></div>
+          <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+          <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters"></div>
+          <button class="primary" id="submit-button" type="submit">SIGN IN ↗</button>
+          <p class="message" id="auth-message" role="status" aria-live="polite">Connect to your Relay workspace.</p>
+        </form>
+        <p class="fine">By continuing, you agree to use Relay responsibly. <a href="index.html">Explore Relay</a>.</p>
+      </section>
+    </main>
+    <footer><span>© 2026 RELAY</span><span>MAKE YOUR NEXT MOVE COUNT.</span></footer>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    (() => {
+      const form=document.querySelector("#auth-form");
+      const loginTab=document.querySelector("#login-tab");
+      const signupTab=document.querySelector("#signup-tab");
+      const nameField=document.querySelector("#name-field");
+      const nameInput=document.querySelector("#full-name");
+      const password=document.querySelector("#password");
+      const submit=document.querySelector("#submit-button");
+      const message=document.querySelector("#auth-message");
+      let mode="login",client=null;
+      const say=(text,error=false)=>{message.textContent=text;message.style.color=error?"#ff8d8d":"#aaa"};
+      function setMode(next){
+        mode=next;const signup=mode==="signup";
+        loginTab.setAttribute("aria-pressed",String(!signup));signupTab.setAttribute("aria-pressed",String(signup));
+        nameField.hidden=!signup;nameInput.required=signup;
+        password.autocomplete=signup?"new-password":"current-password";
+        submit.textContent=signup?"CREATE ACCOUNT ↗":"SIGN IN ↗";
+        document.querySelector("#form-title").textContent=signup?"Create your Relay account":"Your account";
+        say(signup?"Set up your Relay workspace.":"Connect to your Relay workspace.");
+      }
+      loginTab.addEventListener("click",()=>setMode("login"));
+      signupTab.addEventListener("click",()=>setMode("signup"));
+      async function init(){
+        try{
+          if(!window.supabase?.createClient)throw new Error("The account service could not load. Refresh and try again.");
+          const response=await fetch("/api/supabase-config",{cache:"no-store"});
+          const config=await response.json().catch(()=>({}));
+          if(!response.ok)throw new Error(config.error||"Could not load account settings.");
+          client=window.supabase.createClient(config.url,config.key);
+          const {data,error}=await client.auth.getSession();if(error)throw error;
+          if(data.session){say("You are already signed in. Open your workspace.");submit.textContent="OPEN WORKSPACE ↗";submit.type="button";submit.addEventListener("click",()=>location.href="index.html");}
+        }catch(error){say(error.message||"Account service unavailable.",true);}
+      }
+      form.addEventListener("submit",async event=>{
+        event.preventDefault();if(!client)return say("Account service is still connecting. Please try again.",true);
+        const data=new FormData(form),email=String(data.get("email")||"").trim(),pass=String(data.get("password")||"");
+        submit.disabled=true;say(mode==="signup"?"Creating your account…":"Signing in…");
+        try{
+          if(mode==="signup"){
+            const result=await client.auth.signUp({email,password:pass,options:{data:{full_name:String(data.get("full_name")||"").trim()}}});
+            if(result.error)throw result.error;
+            if(!result.data.session)say("Account created. Check your email for a confirmation link, then sign in.");
+            else{say("Account created. Opening your workspace…");location.href="index.html";}
+          }else{
+            const result=await client.auth.signInWithPassword({email,password:pass});if(result.error)throw result.error;
+            say("Signed in. Opening your workspace…");location.href="index.html";
+          }
+        }catch(error){say(error.message||"Could not complete that request.",true);}
+        finally{submit.disabled=false;}
+      });
+      init();
+    })();
+  </script>
+</body>
+</html>
