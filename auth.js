@@ -46,6 +46,10 @@
 
   function renderUser(user) {
     currentUser = user || null;
+    const profileLabel = document.querySelector("#relay-profile-label");
+    if (profileLabel) profileLabel.textContent = user
+      ? (user.user_metadata?.full_name || user.email || "Account")
+      : "guest";
     document.querySelectorAll("[data-account-open]").forEach(button => {
       button.textContent = user ? (user.email || "Account") : "Login / Sign up";
       button.setAttribute("aria-label", user ? "Account settings" : "Login or sign up");
