@@ -205,7 +205,7 @@
             const { data, error } = await client.auth.signUp({
               email,
               password,
-              options: { data: { full_name: fullName, terms_accepted_at: new Date().toISOString(), terms_version: "2026-12-31", privacy_policy_version: "2026-12-31" } }
+              options: { emailRedirectTo: `${window.location.origin}/account.html`, data: { full_name: fullName, terms_accepted_at: new Date().toISOString(), terms_version: "2026-12-31", privacy_policy_version: "2026-12-31" } }
             });
             if (error) throw error;
 
