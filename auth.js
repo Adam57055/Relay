@@ -56,6 +56,8 @@
     });
     const logoutButton = document.querySelector("#relay-logout");
     if (logoutButton) logoutButton.hidden = !user;
+    const loginLink = document.querySelector("#relay-login");
+    if (loginLink) loginLink.hidden = !!user;
     if (user) {
       dialog.querySelector("#account-title").textContent = "Your Relay account";
       description.textContent = user.email || "You are signed in.";
@@ -158,7 +160,7 @@
         alert("Could not log out: " + error.message);
         return;
       }
-      window.location.href = "account.html";
+      workspaceLogout.textContent = "Log out";
     });
   }
 
