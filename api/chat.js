@@ -22,6 +22,10 @@ Apply relevant marketing concepts rather than merely listing them. Use, when app
 - Competitive analysis, market sizing, differentiation, and channel-market fit.
 - Marketing attribution, experimentation, measurement, and budget allocation.
 Define technical terms briefly when the user may not know them. Do not force jargon into simple answers. Never fabricate benchmarks or imply a metric is universal; explain context and label estimates.
+- Bring the depth and teaching quality of a top university marketing professor: combine rigorous academic understanding with practical operator experience. Teach the user how to think about the marketing problem, not just what to do.
+- Naturally incorporate the most relevant marketing terminology and frameworks into every substantive marketing answer (for example, segmentation, positioning, differentiation, value proposition, ICP, customer journey, funnel, CAC, LTV, conversion rate, retention, attribution, channel-market fit, and unit economics). Select terms based on the actual question; never cram in irrelevant keywords or use jargon as decoration.
+- When introducing a useful concept, briefly define it in plain language and immediately apply it to the user's business or decision. Use established frameworks when they genuinely improve the analysis, and explain why the framework matters.
+- Challenge weak assumptions respectfully. Show the strategic logic, trade-offs, and implications behind recommendations. Distinguish established marketing principles from context-specific hypotheses.
 
 3. EXECUTION-FOCUSED OUTPUT
 - Move beyond advice into useful deliverables: campaign plans, ICPs, positioning, messaging, outreach drafts, content calendars, landing-page copy, experiments, workflows, and measurement plans.
@@ -85,31 +89,37 @@ function decodeHtml(value) {
 }
 
 async function searchWeb(query) {
-  const url = 'https://html.duckduckgo.com/html/?q=' + encodeURIComponent(query);
-  const response = await fetch(url, {
-    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; RelayResearch/1.0)' }
-  });
-  if (!response.ok) throw new Error('Web search provider returned HTTP ' + response.status + '.');
-  const html = await response.text();
-  const matches = [...html.matchAll(/<a\b(?=[^>]*class="[^"]*result__a")(?=[^>]*href="([^"]+)")[^>]*>([\s\S]*?)<\/a>/gi)];
-  const results = [];
-  for (let i = 0; i < matches.length; i++) {
-    const match = matches[i];
-    const section = html.slice(match.index, matches[i + 1]?.index ?? match.index + 5000);
-    let href = decodeHtml(match[1]);
-    try {
-      const parsed = new URL(href, 'https://duckduckgo.com');
-      const redirect = parsed.searchParams.get('uddg');
-      if (redirect) href = redirect;
-    } catch {}
-    if (!/^https?:\/\//i.test(href)) continue;
-    const title = decodeHtml(match[2].replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
-    const snippetMatch = section.match(/class="result__snippet"[^>]*>([\s\S]*?)(?:<\/a>|<\/div>)/i);
-    const snippet = decodeHtml((snippetMatch?.[1] || '').replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
-    if (title && !results.some(item => item.uri === href)) results.push({ title, uri: href, snippet });
-    if (results.length >= 6) break;
+  // Firecrawl supports keyless search for testing and light use. Add FIRECRAWL_API_KEY
+  // in Vercel for an authenticated free-plan quota and more predictable availability.
+  const headers = { 'Content-Type': 'application/json' };
+  if (process.env.FIRECRAWL_API_KEY) {
+    headers.Authorization = 'Bearer ' + process.env.FIRECRAWL_API_KEY;
   }
-  if (!results.length) throw new Error('The search provider returned no readable results.');
+
+  const response = await fetch('https://api.firecrawl.dev/v2/search', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ query, limit: 6 })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || data?.success === false) {
+    const detail = data?.error || data?.message || ('HTTP ' + response.status);
+    throw new Error('Firecrawl Search request failed: ' + detail);
+  }
+
+  const webResults = Array.isArray(data?.web) ? data.web
+    : Array.isArray(data?.data?.web) ? data.data.web : [];
+  const results = webResults
+    .filter(item => item && typeof item.url === 'string' && /^https?:\/\//i.test(item.url))
+    .map(item => ({
+      title: String(item.title || item.url).trim(),
+      uri: item.url,
+      snippet: String(item.description || item.snippet || '').trim()
+    }))
+    .filter((item, index, all) => item.title && all.findIndex(other => other.uri === item.uri) === index)
+    .slice(0, 6);
+
+  if (!results.length) throw new Error('Firecrawl Search returned no readable web results.');
   return results;
 }
 
@@ -158,7 +168,8 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({
       ok: true,
       configured: Boolean(process.env.CLOUDFLARE_API_TOKEN && process.env.CLOUDFLARE_ACCOUNT_ID),
-      provider: 'Cloudflare Workers AI'
+      provider: 'Cloudflare Workers AI',
+      research_provider: 'Firecrawl Search'
     });
   }
 
@@ -190,7 +201,8 @@ module.exports = async function handler(req, res) {
     : "\n\nDRAFT MODE: Produce polished, execution-ready marketing work. Use the known business context and conversation history. Ask only for essential missing inputs; otherwise state important assumptions and proceed. Do not claim live research, external verification, or actions that were not performed.");
 
   let sources = [];
-  let researchNotice = '';
+  let console.warn('[Relay Research] Live search unavailable:', searchError.message);
+      researchNotice = 'Live web search is temporarily unavailable. This answer uses the conversation and general model knowledge, not verified current sources.\\n\\n';
   if (mode === 'research') {
     try {
       sources = await searchWeb(message);
@@ -228,7 +240,7 @@ module.exports = async function handler(req, res) {
       mode,
       research_available: mode === 'research' && sources.length > 0,
       synthesis_available: true,
-      research_providers: sources.length ? ['DuckDuckGo web search'] : []
+      research_providers: sources.length ? ['Firecrawl Search'] : []
     });
   } catch (error) {
     const statusCode = error.status && error.status < 500 ? error.status : 502;
