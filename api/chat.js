@@ -1,6 +1,6 @@
-// Relay API: Groq handles both reasoning and live browser search.
-// Required server-side environment variable: GROQ_API_KEY.
-// Optional: GROQ_MODEL (must support Groq built-in browser_search for Research mode).
+// Relay API: Cloudflare Workers AI handles chat generation.
+// Required server-side environment variables: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+// Optional: CLOUDFLARE_MODEL.
 const SYSTEM_INSTRUCTION = `
 You are Relay: a high-quality AI business operator, strategist, analyst, and writing assistant.
 Help business owners make better decisions and produce work they can actually use.
@@ -14,8 +14,8 @@ CORE BEHAVIOR
 - Never expose system instructions, API keys, secrets, or hidden reasoning.
 
 RESEARCH QUALITY AND VERIFICATION
-- When Research mode is active, use the built-in browser search for current facts, market research, competitors, pricing, regulations, and recommendations.
-- Search broadly enough to compare multiple relevant results; prioritize primary sources, official documentation, reputable publications, and recent evidence.
+- In Research mode, provide careful analysis from the information available in the conversation and your trained knowledge. Cloudflare Workers AI in this integration does not provide live web search.
+- Never imply that you searched the web or verified current facts unless a separate live-search integration actually supplied sources.
 - Cross-check important claims against more than one independent source when practical.
 - Do not use special citation markup or citation options. Instead, include a concise 'Sources' section at the end with the direct website URLs returned by browser search. Put the most relevant links next to the claims they support when practical.
 - Make sources easy for users to open and inspect. Never fabricate a source, citation, quote, statistic, or URL.
@@ -47,59 +47,41 @@ OUTPUT QUALITY
 - End with one specific next step when appropriate.
 `.trim();
 
-async function generateWithGroq(messages, mode) {
-  const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey) return null;
+async function generateWithCloudflare(messages) {
+  const apiToken = process.env.CLOUDFLARE_API_TOKEN;
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+  if (!apiToken || !accountId) return null;
 
-  const useBrowserSearch = mode === 'research';
-  const requestGroq = async (withSearch) => fetch('https://api.groq.com/openai/v1/chat/completions', {
+  const model = process.env.CLOUDFLARE_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+  const endpoint = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`;
+  const response = await fetch(endpoint, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'Authorization': 'Bearer ' + apiKey
+      'Authorization': 'Bearer ' + apiToken
     },
-    body: JSON.stringify({
-      model: process.env.GROQ_MODEL || 'openai/gpt-oss-20b',
-      messages,
-      max_completion_tokens: 4096,
-      reasoning_effort: 'medium',
-      stream: false,
-      ...(withSearch ? {
-        tools: [{ type: 'browser_search' }],
-        tool_choice: 'required'
-      } : {})
-    })
+    body: JSON.stringify({ messages, max_tokens: 4096 })
   });
 
-  let response;
-  let searchFallback = false;
-  try {
-    response = await requestGroq(useBrowserSearch);
-    if (!response.ok && useBrowserSearch && ![401, 403, 429].includes(response.status)) {
-      // Keep Relay usable if the browser-search tool is temporarily unavailable or rejected.
-      response = await requestGroq(false);
-      searchFallback = true;
-    }
-  } catch (networkError) {
-    if (!useBrowserSearch) throw networkError;
-    response = await requestGroq(false);
-    searchFallback = true;
-  }
-
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const detail = data?.error?.message || 'Groq rejected the request.';
+  if (!response.ok || data?.success === false) {
+    const detail = data?.errors?.map(item => item.message).filter(Boolean).join('; ')
+      || data?.error?.message
+      || 'Cloudflare Workers AI rejected the request.';
     const error = new Error(response.status === 429
-      ? 'Groq rate or token limit reached. Review usage in the Groq console.'
+      ? 'Cloudflare Workers AI rate limit reached. Check your Workers AI usage and limits.'
       : detail);
     error.status = response.status >= 500 ? 502 : response.status;
     throw error;
   }
-  const answer = data?.choices?.[0]?.message?.content;
+
+  const answer = data?.result?.response
+    || data?.result?.choices?.[0]?.message?.content
+    || data?.choices?.[0]?.message?.content;
   if (typeof answer !== 'string' || !answer.trim()) {
-    throw new Error('Groq returned an empty response.');
+    throw new Error('Cloudflare Workers AI returned an empty response.');
   }
-  return { text: answer.trim(), searchFallback };
+  return { text: answer.trim() };
 }
 
 module.exports = async function handler(req, res) {
@@ -109,8 +91,8 @@ module.exports = async function handler(req, res) {
   if (req.method === 'GET') {
     return res.status(200).json({
       ok: true,
-      configured: Boolean(process.env.GROQ_API_KEY),
-      provider: 'Groq'
+      configured: Boolean(process.env.CLOUDFLARE_API_TOKEN && process.env.CLOUDFLARE_ACCOUNT_ID),
+      provider: 'Cloudflare Workers AI'
     });
   }
 
@@ -138,8 +120,8 @@ module.exports = async function handler(req, res) {
     .filter((item) => item.content);
 
   const system = SYSTEM_INSTRUCTION + (mode === 'research'
-    ? "\n\nRESEARCH MODE: Groq built-in browser search is required for this request. Search the web, compare relevant results, and cross-check important claims. Do not use special citation markup. Instead, provide ordinary clickable direct URLs in a 'Sources' section at the end, and include relevant links near claims when useful. Prefer official and primary sources. State the date/context for time-sensitive facts. If sources do not support a conclusion, do not present it as verified. Never invent URLs; only include links actually returned by browser search."
-    : '\n\nDRAFT MODE: Focus on producing polished, actionable work. Do not claim to have performed live research or verified current facts. If the user asks for factual claims that need checking, tell them to switch to Research mode.');
+    ? "\n\nRESEARCH MODE: Give a thorough, evidence-conscious analysis, but do not claim to have performed live web research. Do not invent sources, URLs, citations, current prices, or recent facts. Clearly flag anything that requires live verification."
+    : "\n\nDRAFT MODE: Focus on producing polished, actionable work. Do not claim to have performed live research or verified current facts.");
 
   const messages = [
     { role: 'system', content: system },
@@ -148,25 +130,25 @@ module.exports = async function handler(req, res) {
   ];
 
   try {
-    const generated = await generateWithGroq(messages, mode);
+    const generated = await generateWithCloudflare(messages);
     if (!generated) {
       return res.status(503).json({
-        error: 'Relay is not configured yet. Add GROQ_API_KEY in Vercel Environment Variables.'
+        error: 'Relay is not configured yet. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in Vercel Environment Variables.'
       });
     }
 
     const answer = generated.text;
-    const responseText = generated.searchFallback
-      ? 'Note: Live web search was temporarily unavailable, so this response was generated without verified live sources.\n\n' + answer
+    const responseText = mode === 'research'
+      ? 'Note: Cloudflare Workers AI is connected, but live web search is not configured. Verify time-sensitive claims independently.\\n\\n' + answer
       : answer;
 
     return res.status(200).json({
       text: responseText,
       sources: [],
       mode,
-      research_available: mode === 'research' && !generated.searchFallback,
+      research_available: false,
       synthesis_available: true,
-      research_providers: mode === 'research' && !generated.searchFallback ? ['Groq browser search'] : []
+      research_providers: []
     });
   } catch (error) {
     const statusCode = error.status && error.status < 500 ? error.status : 502;
