@@ -316,13 +316,7 @@ nav button[aria-pressed="true"],
   <main>
     <header class="topbar">
       <span>Workspace / <b id="view-name">Overview</b></span>
-      <label><span class="sr-only">Activity date range</span>
-        <button type="button" class="nav-action primary" id="add-lead">＋ Add lead</button>
-      <select id="range">
-          <option value="7">Last 7 days</option>
-          <option value="14">Last 14 days</option>
-        </select>
-      </label>
+      <button type="button" class="nav-action primary" id="add-lead">＋ Add lead</button>
       <div class="top-actions">
         <a class="nav-action" href="index.html"><span aria-hidden="true">←</span> Return to chat</a>
         <button class="nav-action primary" type="button" id="relay-logout" hidden><span class="spark" aria-hidden="true">↗</span> Log out</button>
@@ -358,11 +352,11 @@ nav button[aria-pressed="true"],
         </article>
         <article class="metric urgent">
           <div class="metric-title"><span class="tile" aria-hidden="true">◷</span>Missed follow-ups</div>
-          <strong id="followMetric">0</strong><p class="hint">Follow-ups due</p>
+          <strong id="followMetric">0</strong><p class="hint">Contacts marked for follow-up</p>
         </article>
         <article class="metric">
           <div class="metric-title"><span class="tile" aria-hidden="true">↩</span>Replies</div>
-          <strong id="replyCount">0</strong><p class="hint" id="replyHint">Replies you have logged</p>
+          <strong id="replyCount">0</strong><p class="hint">Contacts marked as replied</p>
         </article>
         <article class="metric">
           <div class="metric-title"><span class="tile" aria-hidden="true">◇</span>Potential collabs</div>
@@ -374,7 +368,7 @@ nav button[aria-pressed="true"],
         <section class="panel panel-inner" aria-labelledby="activity-title">
           <div class="panel-head">
             <div><span class="eyebrow">02 / PERFORMANCE</span><h2 id="activity-title">Outreach activity</h2></div>
-            <div class="legend"><span>Messages sent</span><span>Replies</span></div>
+            <div class="legend"><span>Activity tracking not connected</span></div>
           </div>
           <svg id="activity" role="img"></svg>
         </section>
@@ -469,7 +463,39 @@ nav button[aria-pressed="true"],
     $("#followMetric").textContent=leads.filter(x=>x.kind==="overdue").length;
     $("#replyCount").textContent=leads.filter(x=>x.kind==="replies").length;
     $("#collabMetric").textContent=leads.filter(x=>x.kind==="collabs").length;
-    $("#priority-queue").textContent=leads.length?leads.filter(x=>x.kind==="overdue"||x.kind==="replies").map(x=>x.name+" — "+labelFor(x.kind)).join(" · "):"No follow-ups yet. Add a lead and set a next step to build your queue.";
+
+    const queue=$("#priority-queue");
+    const priorities=leads.filter(x=>x.kind==="overdue"||x.kind==="replies").slice(0,6);
+    queue.replaceChildren();
+    if(!priorities.length){
+      const empty=document.createElement("p");
+      empty.className="hint";
+      empty.textContent="No priority items yet. Mark a contact as follow-up due or reply received to see it here.";
+      queue.append(empty);
+    } else {
+      priorities.forEach(item=>{
+        const button=document.createElement("button");
+        button.type="button";
+        const icon=document.createElement("span");
+        icon.className="arrow";
+        icon.textContent=item.kind==="overdue"?"◷":"↩";
+        const copy=document.createElement("span");
+        copy.textContent=item.name;
+        const status=document.createElement("small");
+        status.textContent=labelFor(item.kind);
+        copy.append(status);
+        const arrow=document.createElement("span");
+        arrow.className="arrow";
+        arrow.textContent="↗";
+        button.append(icon,copy,arrow);
+        button.addEventListener("click",()=>{
+          $("#view-name").textContent=item.kind==="overdue"?"Follow-ups":"Replies";
+          showContacts(item.kind);
+          $("#contacts-title").focus();
+        });
+        queue.append(button);
+      });
+    }
     showContacts(activeFilter);
   }
   $("#add-lead").addEventListener("click",()=>leadDialog.showModal());
@@ -487,14 +513,19 @@ nav button[aria-pressed="true"],
     if(location.hash!=="#"+(filter==="overdue"?"followups":filter))history.replaceState(null,"","#"+(filter==="overdue"?"followups":filter));
   }));
   document.querySelectorAll("[data-account-open]").forEach(button=>button.addEventListener("click",()=>$("#account-dialog").showModal()));
-  const range=$("#range"),chart=$("#activity"),ns="http://www.w3.org/2000/svg";
+  const chart=$("#activity"),ns="http://www.w3.org/2000/svg";
   function drawActivity(){
-    const days=Number(range.value),width=Math.max(240,chart.clientWidth);chart.replaceChildren();chart.setAttribute("viewBox",`0 0 ${width} 212`);
-    chart.setAttribute("aria-label","No outreach activity has been logged yet.");
-    const line=document.createElementNS(ns,"text");line.setAttribute("x",width/2);line.setAttribute("y","105");line.setAttribute("text-anchor","middle");line.textContent="Activity will appear as you log outreach.";chart.append(line);
-    $("#replyHint").textContent=days===7?"Last 7 days":"Last 14 days";
+    const width=Math.max(240,chart.clientWidth);
+    chart.replaceChildren();
+    chart.setAttribute("viewBox",`0 0 ${width} 212`);
+    chart.setAttribute("aria-label","Outreach activity tracking is not connected yet.");
+    const line=document.createElementNS(ns,"text");
+    line.setAttribute("x",width/2);
+    line.setAttribute("y","105");
+    line.setAttribute("text-anchor","middle");
+    line.textContent="Activity tracking is not connected yet.";
+    chart.append(line);
   }
-  range.addEventListener("change",drawActivity);
   render();drawActivity();
   if(location.hash==="#leads")showContacts("leads");
   if(location.hash==="#followups")showContacts("overdue");
