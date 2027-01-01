@@ -201,11 +201,13 @@ module.exports = async function handler(req, res) {
     : "\n\nDRAFT MODE: Produce polished, execution-ready marketing work. Use the known business context and conversation history. Ask only for essential missing inputs; otherwise state important assumptions and proceed. Do not claim live research, external verification, or actions that were not performed.");
 
   let sources = [];
-  let console.warn('[Relay Research] Live search unavailable:', searchError.message);
-      researchNotice = 'Live web search is temporarily unavailable. This answer uses the conversation and general model knowledge, not verified current sources.\\n\\n';
+  let researchNotice = '';
+  if (mode === 'research') {
+    try {
+      sources = await searchWeb(message);
     } catch (searchError) {
       console.warn('[Relay Research] Live search unavailable:', searchError.message);
-      researchNotice = 'Live web search is temporarily unavailable. This answer uses the conversation and general model knowledge, not verified current sources.\\n\\n'; verify current claims independently.\n\n';
+      researchNotice = 'Live web search is temporarily unavailable. This answer uses the conversation and general model knowledge, not verified current sources.\\n\\n';
     }
   }
 
