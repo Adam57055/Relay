@@ -115,11 +115,15 @@ function appendInlineText(parent, text) {
   if (last < text.length) parent.append(document.createTextNode(text.slice(last)));
 }
 function renderFormattedResponse(container,text) {
-  text = String(text || "").replace(/^\/n(?:\r?\n)?/i, "");
+  text = String(text || "").replace(/^\/n(?:\r?
+)?/i, "");
   let paragraph=[], list=null;
   const flush=()=>{if(!paragraph.length)return;const p=document.createElement("p");p.className="response-paragraph";paragraph.forEach((line,i)=>{if(i)p.append(document.createElement("br"));appendInlineText(p,line)});container.append(p);paragraph=[]};
   const close=()=>{if(list){container.append(list);list=null}};
-  for(const raw of String(text||"").replace(/\r\n?/g,"\n").split("\n")){
+  for(const raw of String(text||"").replace(/\r
+?/g,"
+").split("
+")){
     const line=raw.trim();
     if(!line){flush();close();continue}
     // Treat Markdown divider lines as spacing, not visible separator rules.
@@ -199,7 +203,10 @@ $("#composer").addEventListener("submit",async event=>{
   thread.hidden=true;currentConversation.push({role:"user",text:prompt});appendMessage("user",prompt);input.value="";setBusy(true);status.textContent="Relay is working…";
   const pending=appendMessage("assistant",researchMode?"Researching your request and checking available sources…":"Preparing your response…");
   try{
-    const accessToken = await getRelayAccessToken();\n    const requestHeaders = {"Content-Type":"application/json"};\n    if (accessToken) requestHeaders.Authorization = "Bearer " + accessToken;\n    const response=await fetch("/api/chat",{method:"POST",headers:requestHeaders,body:JSON.stringify({message:prompt,mode:researchMode?"research":"draft",history:currentConversation.slice(0,-1).slice(-12)})});
+    const accessToken = await getRelayAccessToken();
+    const requestHeaders = {"Content-Type":"application/json"};
+    if (accessToken) requestHeaders.Authorization = "Bearer " + accessToken;
+    const response=await fetch("/api/chat",{method:"POST",headers:requestHeaders,body:JSON.stringify({message:prompt,mode:researchMode?"research":"draft",history:currentConversation.slice(0,-1).slice(-12)})});
     const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||`Relay request failed (${response.status}).`);
     if(typeof result.text!=="string"||!result.text.trim())throw new Error("Relay returned an empty response.");
     pending.remove();currentConversation.push({role:"assistant",text:result.text,sources:Array.isArray(result.sources)?result.sources:[]});
@@ -225,7 +232,9 @@ if (viewEvidenceButton) {
     evidencePanel.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
 }
-$("#share").addEventListener("click",async()=>{const text=[currentTitle,...currentConversation.map(m=>(m.role==="user"?"You: ":"Relay: ")+m.text)].join("\n\n");try{await navigator.clipboard.writeText(text);status.textContent="Conversation copied"}catch{$("#preview-title").textContent="Copy conversation";$("#preview-body").textContent=text;dialog.showModal()}});
+$("#share").addEventListener("click",async()=>{const text=[currentTitle,...currentConversation.map(m=>(m.role==="user"?"You: ":"Relay: ")+m.text)].join("
+
+");try{await navigator.clipboard.writeText(text);status.textContent="Conversation copied"}catch{$("#preview-title").textContent="Copy conversation";$("#preview-body").textContent=text;dialog.showModal()}});
 renderSavedChats();renderConversation();
 const composePrompt = new URLSearchParams(location.search).get("compose");
 if (composePrompt) { input.value = composePrompt; input.focus(); }
