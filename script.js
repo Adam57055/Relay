@@ -27,6 +27,27 @@ let currentTitle = "New conversation";
 let isSending = false;
 let researchMode = modeButton.getAttribute("aria-pressed") === "true";
 
+let relaySupabasePromise = null;
+async function getRelayAccessToken() {
+  try {
+    if (!window.supabase?.createClient) return null;
+    if (!relaySupabasePromise) relaySupabasePromise = (async () => {
+      const response = await fetch('/api/supabase-config', { cache: 'no-store' });
+      const config = await response.json().catch(() => ({}));
+      if (!response.ok || !config.url || !config.key) return null;
+      return window.supabase.createClient(config.url, config.key);
+    })();
+    const client = await relaySupabasePromise;
+    if (!client) return null;
+    const { data, error } = await client.auth.getSession();
+    if (error) return null;
+    return data.session?.access_token || null;
+  } catch (error) {
+    console.warn('[Relay memory] Could not read account session:', error.message);
+    return null;
+  }
+}
+
 function readStore() {
   try { const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); return Array.isArray(value) ? value : []; }
   catch { return []; }
@@ -178,7 +199,7 @@ $("#composer").addEventListener("submit",async event=>{
   thread.hidden=true;currentConversation.push({role:"user",text:prompt});appendMessage("user",prompt);input.value="";setBusy(true);status.textContent="Relay is working…";
   const pending=appendMessage("assistant",researchMode?"Researching your request and checking available sources…":"Preparing your response…");
   try{
-    const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:prompt,mode:researchMode?"research":"draft",history:currentConversation.slice(0,-1).slice(-12)})});
+    const accessToken = await getRelayAccessToken();\n    const requestHeaders = {"Content-Type":"application/json"};\n    if (accessToken) requestHeaders.Authorization = "Bearer " + accessToken;\n    const response=await fetch("/api/chat",{method:"POST",headers:requestHeaders,body:JSON.stringify({message:prompt,mode:researchMode?"research":"draft",history:currentConversation.slice(0,-1).slice(-12)})});
     const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||`Relay request failed (${response.status}).`);
     if(typeof result.text!=="string"||!result.text.trim())throw new Error("Relay returned an empty response.");
     pending.remove();currentConversation.push({role:"assistant",text:result.text,sources:Array.isArray(result.sources)?result.sources:[]});
