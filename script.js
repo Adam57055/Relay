@@ -120,10 +120,7 @@ function renderFormattedResponse(container,text) {
   let paragraph=[], list=null;
   const flush=()=>{if(!paragraph.length)return;const p=document.createElement("p");p.className="response-paragraph";paragraph.forEach((line,i)=>{if(i)p.append(document.createElement("br"));appendInlineText(p,line)});container.append(p);paragraph=[]};
   const close=()=>{if(list){container.append(list);list=null}};
-  for(const raw of String(text||"").replace(/\r
-?/g,"
-").split("
-")){
+  for(const raw of String(text||"").replace(/\r\n?/g,"\n").split("\n")){
     const line=raw.trim();
     if(!line){flush();close();continue}
     // Treat Markdown divider lines as spacing, not visible separator rules.
@@ -232,9 +229,7 @@ if (viewEvidenceButton) {
     evidencePanel.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
 }
-$("#share").addEventListener("click",async()=>{const text=[currentTitle,...currentConversation.map(m=>(m.role==="user"?"You: ":"Relay: ")+m.text)].join("
-
-");try{await navigator.clipboard.writeText(text);status.textContent="Conversation copied"}catch{$("#preview-title").textContent="Copy conversation";$("#preview-body").textContent=text;dialog.showModal()}});
+$("#share").addEventListener("click",async()=>{const text=[currentTitle,...currentConversation.map(m=>(m.role==="user"?"You: ":"Relay: ")+m.text)].join("\n\n");try{await navigator.clipboard.writeText(text);status.textContent="Conversation copied"}catch{$("#preview-title").textContent="Copy conversation";$("#preview-body").textContent=text;dialog.showModal()}});
 renderSavedChats();renderConversation();
 const composePrompt = new URLSearchParams(location.search).get("compose");
 if (composePrompt) { input.value = composePrompt; input.focus(); }
