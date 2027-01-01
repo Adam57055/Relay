@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Marketify AI | Outreach Overview</title>
+<title>Relay | Outreach Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -283,11 +283,24 @@ nav button[aria-pressed="true"],
 #activity circle { fill: var(--paper); stroke: var(--sky); }
 
 </style>
+<style>
+  .beta-notice {
+    display:flex; align-items:flex-start; gap:12px;
+    padding:12px 32px;
+    color:#f4e6dc; background:#24180f;
+    border-bottom:1px solid #694126;
+    font-size:11px; line-height:1.65;
+  }
+  .beta-notice strong { flex:none; color:#ffad79; letter-spacing:.08em; }
+  .beta-notice span { color:#e0cfc2; }
+  @media(max-width:760px){.beta-notice{padding:11px 14px;display:block}.beta-notice strong{display:block;margin-bottom:3px}}
+</style>
 </head>
 <body>
+<div class="beta-notice" role="status" aria-label="Beta notice"><strong>BETA · WORK IN PROGRESS</strong><span>Relay is still being developed. Some features may be incomplete, inaccurate, or may not function as expected. Dashboard data is currently saved in this browser and may not sync across devices or accounts. Keep your own backup of important information.</span></div>
 <div class="app">
   <aside>
-    <div class="brand"><span class="mark" aria-hidden="true">✦</span><b>Marketify AI</b></div>
+    <div class="brand"><span class="mark" aria-hidden="true">✦</span><b>Relay</b></div>
     <div class="workspace"><span class="side-label">WORKSPACE</span>Outreach team</div>
     <nav aria-label="Workspace views">
       <span class="side-label">WORKSPACE VIEWS</span>
@@ -323,7 +336,7 @@ nav button[aria-pressed="true"],
           <p>Manage real prospects, track follow-ups, and review conversations you add.</p>
         </div>
         <figure class="signal">
-          <figcaption><span>FIG. 01 / AGENT SIGNAL</span><b>● ONLINE</b></figcaption>
+          <figcaption><span>FIG. 01 / WORKSPACE PREVIEW</span><b>BETA</b></figcaption>
           <svg viewBox="0 0 262 54" width="262" height="54" aria-hidden="true">
             <defs>
               <pattern id="grid" width="29" height="18" patternUnits="userSpaceOnUse">
