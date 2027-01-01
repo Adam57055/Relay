@@ -207,7 +207,8 @@ module.exports = async function handler(req, res) {
     try {
       sources = await searchWeb(message);
     } catch (searchError) {
-      researchNotice = 'Live web search could not be completed (' + searchError.message + '). This answer is based on the conversation and model knowledge only; verify current claims independently.\n\n';
+      console.warn('[Relay Research] Live search unavailable:', searchError.message);
+      researchNotice = 'Live web search is temporarily unavailable. This answer uses the conversation and general model knowledge, not verified current sources.\\n\\n'; verify current claims independently.\n\n';
     }
   }
 
