@@ -66,7 +66,7 @@ async function searchWeb(query) {
   });
   if (!response.ok) throw new Error('Web search provider returned HTTP ' + response.status + '.');
   const html = await response.text();
-  const matches = [...html.matchAll(/<a class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)];
+  const matches = [...html.matchAll(/<a\\b(?=[^>]*class="[^"]*result__a")(?=[^>]*href="([^"]+)")[^>]*>([\\s\\S]*?)<\\/a>/gi)];
   const results = [];
   for (let i = 0; i < matches.length; i++) {
     const match = matches[i];
