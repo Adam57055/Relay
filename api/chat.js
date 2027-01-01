@@ -66,21 +66,21 @@ async function searchWeb(query) {
   });
   if (!response.ok) throw new Error('Web search provider returned HTTP ' + response.status + '.');
   const html = await response.text();
+  const matches = [...html.matchAll(/<a class="result__a"[^>]*href="([^"]+)"[^>]*>([\\s\\S]*?)<\\/a>/gi)];
   const results = [];
-  const blocks = html.match(/<div class="result[^"]*"[\s\S]*?<\/div>\s*<\/div>/gi) || [];
-  for (const block of blocks) {
-    const link = block.match(/<a class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/i);
-    if (!link) continue;
-    let href = decodeHtml(link[1]);
+  for (let i = 0; i < matches.length; i++) {
+    const match = matches[i];
+    const section = html.slice(match.index, matches[i + 1]?.index ?? match.index + 5000);
+    let href = decodeHtml(match[1]);
     try {
       const parsed = new URL(href, 'https://duckduckgo.com');
       const redirect = parsed.searchParams.get('uddg');
       if (redirect) href = redirect;
     } catch {}
-    if (!/^https?:\/\//i.test(href)) continue;
-    const title = decodeHtml(link[2].replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
-    const snippetMatch = block.match(/<a class="result__snippet"[^>]*>([\s\S]*?)<\/a>|<div class="result__snippet"[^>]*>([\s\S]*?)<\/div>/i);
-    const snippet = decodeHtml((snippetMatch?.[1] || snippetMatch?.[2] || '').replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
+    if (!/^https?:\\/\\//i.test(href)) continue;
+    const title = decodeHtml(match[2].replace(/<[^>]*>/g, '')).replace(/\\s+/g, ' ').trim();
+    const snippetMatch = section.match(/class="result__snippet"[^>]*>([\\s\\S]*?)(?:<\\/a>|<\\/div>)/i);
+    const snippet = decodeHtml((snippetMatch?.[1] || '').replace(/<[^>]*>/g, '')).replace(/\\s+/g, ' ').trim();
     if (title && !results.some(item => item.uri === href)) results.push({ title, uri: href, snippet });
     if (results.length >= 6) break;
   }
