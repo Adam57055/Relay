@@ -66,7 +66,7 @@ async function searchWeb(query) {
   });
   if (!response.ok) throw new Error('Web search provider returned HTTP ' + response.status + '.');
   const html = await response.text();
-  const matches = [...html.matchAll(/<a class="result__a"[^>]*href="([^"]+)"[^>]*>([\\s\\S]*?)<\\/a>/gi)];
+  const matches = [...html.matchAll(/<a class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)];
   const results = [];
   for (let i = 0; i < matches.length; i++) {
     const match = matches[i];
@@ -77,10 +77,10 @@ async function searchWeb(query) {
       const redirect = parsed.searchParams.get('uddg');
       if (redirect) href = redirect;
     } catch {}
-    if (!/^https?:\\/\\//i.test(href)) continue;
-    const title = decodeHtml(match[2].replace(/<[^>]*>/g, '')).replace(/\\s+/g, ' ').trim();
-    const snippetMatch = section.match(/class="result__snippet"[^>]*>([\\s\\S]*?)(?:<\\/a>|<\\/div>)/i);
-    const snippet = decodeHtml((snippetMatch?.[1] || '').replace(/<[^>]*>/g, '')).replace(/\\s+/g, ' ').trim();
+    if (!/^https?:\/\//i.test(href)) continue;
+    const title = decodeHtml(match[2].replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
+    const snippetMatch = section.match(/class="result__snippet"[^>]*>([\s\S]*?)(?:<\/a>|<\/div>)/i);
+    const snippet = decodeHtml((snippetMatch?.[1] || '').replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
     if (title && !results.some(item => item.uri === href)) results.push({ title, uri: href, snippet });
     if (results.length >= 6) break;
   }
