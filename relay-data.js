@@ -159,9 +159,17 @@
 
   ready().then(client => {
     if (!client) return;
-    const seen = localStorage.getItem("relay-seen-before");
     track("page_view");
-    if (seen) track("returning_session");
-    else localStorage.setItem("relay-seen-before", "1");
+    try {
+      const seenBefore = localStorage.getItem("relay-seen-before");
+      const countedThisSession = sessionStorage.getItem("relay-visit-session");
+      if (!countedThisSession) {
+        sessionStorage.setItem("relay-visit-session", "1");
+        if (seenBefore) track("returning_session");
+        else localStorage.setItem("relay-seen-before", "1");
+      }
+    } catch (error) {
+      console.warn("[Relay analytics] Visit storage unavailable:", error.message);
+    }
   });
 })();
