@@ -157,12 +157,15 @@ function renderConversation() {
   thread.hidden=currentConversation.length>0;
 }
 function saveActive() {
-  if (!activeId || !/^[0-9a-f-]{36}$/i.test(activeId)) activeId = crypto.randomUUID();
-  currentConversation.forEach(message => { if (!message.id) message.id = crypto.randomUUID(); });
   let item = conversations.find(c => c.id === activeId);
+  if (!activeId || !/^[0-9a-f-]{36}$/i.test(activeId)) {
+    activeId = crypto.randomUUID();
+    if (item) item.id = activeId;
+  }
+  currentConversation.forEach(message => { if (!message.id) message.id = crypto.randomUUID(); });
   if (!item) { item = { id: activeId, title: currentTitle, messages: [] }; conversations.unshift(item); }
   item.title = currentTitle;
-  item.messages = currentConversation.slice(-60);
+  item.messages = currentConversation;
   persist(); renderSavedChats();
   if (window.RelayData) {
     window.RelayData.saveConversation(item)
