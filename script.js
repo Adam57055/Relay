@@ -219,7 +219,81 @@ $("#composer").addEventListener("submit",async event=>{
   }catch(error){pending.remove();appendMessage("assistant","Relay request failed: "+(error.message||"Please try again."));status.textContent="Request failed"}
   finally{setBusy(false);input.focus()}
 });
-modeSelect.addEventListener("change",()=>{currentMode=modeSelect.value;const labels={research:"Research mode selected",draft:"Draft mode selected",sales:"Sales mode selected",negotiation:"Negotiation mode selected",executive:"Executive mode selected"};status.textContent=labels[currentMode]||"Mode updated"});
+const modePicker = document.querySelector("#mode-picker");
+const modeTrigger = document.querySelector("#mode-trigger");
+const modeMenu = document.querySelector("#mode-menu");
+const modeCurrent = document.querySelector("#mode-current");
+const modeOptions = [...document.querySelectorAll(".mode-option")];
+const modeNames = {
+  research: '<strong>Research</strong>',
+  draft: '<strong>Draft</strong>',
+  sales: '<strong>Sales</strong>',
+  negotiation: '<strong>Negotiation</strong>',
+  executive: '<strong>Executive <em>CEO 2.0</em></strong>'
+};
+function closeModeMenu(returnFocus = false) {
+  if (!modePicker || modeMenu.hidden) return;
+  modePicker.classList.remove("is-open");
+  modeTrigger.setAttribute("aria-expanded", "false");
+  modeMenu.classList.remove("is-visible");
+  window.setTimeout(() => { if (!modePicker.classList.contains("is-open")) modeMenu.hidden = true; }, 180);
+  if (returnFocus) modeTrigger.focus();
+}
+function openModeMenu() {
+  modeMenu.hidden = false;
+  requestAnimationFrame(() => {
+    modePicker.classList.add("is-open");
+    modeMenu.classList.add("is-visible");
+    modeTrigger.setAttribute("aria-expanded", "true");
+  });
+  modeOptions.find(option => option.dataset.mode === currentMode)?.focus({ preventScroll: true });
+}
+function chooseMode(value) {
+  currentMode = value;
+  modeSelect.value = value;
+  modeSelect.dispatchEvent(new Event("change", { bubbles: true }));
+  modeCurrent.innerHTML = modeNames[value];
+  modeOptions.forEach(option => {
+    const selected = option.dataset.mode === value;
+    option.setAttribute("aria-selected", String(selected));
+    option.tabIndex = selected ? 0 : -1;
+    option.querySelector(".mode-check")?.remove();
+    if (selected) option.insertAdjacentHTML("beforeend", '<span class="mode-check" aria-hidden="true">✓</span>');
+  });
+  closeModeMenu();
+}
+modeSelect.addEventListener("change", () => {
+  const labels = { research: "Research mode selected", draft: "Draft mode selected", sales: "Sales mode selected", negotiation: "Negotiation mode selected", executive: "Executive mode selected" };
+  status.textContent = labels[currentMode] || "Mode updated";
+});
+modeTrigger.addEventListener("click", () => modeMenu.hidden ? openModeMenu() : closeModeMenu());
+modeOptions.forEach(option => {
+  option.tabIndex = option.dataset.mode === currentMode ? 0 : -1;
+  option.addEventListener("click", () => chooseMode(option.dataset.mode));
+  option.addEventListener("keydown", event => {
+    const index = modeOptions.indexOf(option);
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      modeOptions[(index + (event.key === "ArrowDown" ? 1 : -1) + modeOptions.length) % modeOptions.length].focus();
+    } else if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      modeOptions[event.key === "Home" ? 0 : modeOptions.length - 1].focus();
+    } else if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      chooseMode(option.dataset.mode);
+      modeTrigger.focus();
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      closeModeMenu(true);
+    }
+  });
+});
+document.addEventListener("pointerdown", event => {
+  if (!modePicker.contains(event.target)) closeModeMenu();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeModeMenu(true);
+});
 const refineButton = $("#refine");
 if (refineButton) {
   refineButton.addEventListener("click", () => {
