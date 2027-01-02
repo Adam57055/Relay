@@ -127,6 +127,7 @@
 
   async function importConversations(chats) {
     if (!Array.isArray(chats)) return;
+    await ensureSession();
     for (const chat of chats) {
       const migrated = {
         id: crypto.randomUUID(),
