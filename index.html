@@ -120,10 +120,17 @@
             required></textarea>
 
           <div class="compose-actions">
-            <button type="button" id="mode" class="text-button" aria-pressed="true">
-              <span aria-hidden="true">＋</span>
-              <span id="mode-label">Research mode</span>
-            </button>
+            <label class="mode-picker" for="mode-select">
+              <span aria-hidden="true">✦</span>
+              <span class="mode-caption">MODE</span>
+              <select id="mode-select" aria-label="Choose Relay mode">
+                <option value="research">Research</option>
+                <option value="draft">Draft</option>
+                <option value="sales">Sales</option>
+                <option value="negotiation">Negotiation</option>
+                <option value="executive" selected>Executive · CEO 2.0</option>
+              </select>
+            </label>
 
             <button class="light send" type="submit" aria-label="Send message">↑</button>
           </div>
