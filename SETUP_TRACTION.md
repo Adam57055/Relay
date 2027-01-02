@@ -56,7 +56,7 @@ Do not use real customer confidential information for initial tests. Use test pr
 The dashboard reports the last 30 days:
 
 - **Unique visitors:** distinct Supabase identities that generated events.
-- **Activated visitors:** identities that sent at least one message.
+- **Activated visitors:** identities that received at least one successful AI response.
 - **Returning visitors:** identities seen on a later visit from the same stored browser identity.
 - **Completed conversations:** successful AI responses.
 - **Research/draft uses:** mode-selection counts.
