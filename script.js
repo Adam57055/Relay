@@ -249,7 +249,7 @@ if (window.RelayData) {
     }
   }).catch(error => console.warn("[Relay cloud history]", error.message));
 }
-document.addEventListener("relay:delete-local-history", () => {
+window.addEventListener("relay:delete-local-history", () => {
   conversations = []; activeId = null; currentConversation = [];
   persist(); renderSavedChats(); renderConversation();
 });
