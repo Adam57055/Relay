@@ -27,7 +27,7 @@
       </div>
     </form>
     <div class="dialog-actions" style="margin-top:12px">
-      <button type="button" class="close" id="auth-signout" hidden>Sign out</button>
+      <button type="button" class="close" id="auth-delete-chats" hidden>Delete saved chats</button>\n      <button type="button" class="close" id="auth-signout" hidden>Sign out</button>
       <button type="button" class="close" id="auth-close">Close</button>
     </div>`;
 
@@ -36,7 +36,7 @@
   const message = dialog.querySelector("#auth-message");
   const submit = dialog.querySelector("#auth-submit");
   const switchButton = dialog.querySelector("#auth-switch");
-  const signout = dialog.querySelector("#auth-signout");
+  const signout = dialog.querySelector("#auth-signout");\n  const deleteChats = dialog.querySelector("#auth-delete-chats");
   const description = dialog.querySelector("#auth-description");
 
   function showMessage(text, error = false) {
@@ -95,7 +95,13 @@
       const response = await fetch("/api/supabase-config", { cache: "no-store" });
       const config = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(config.error || "Could not load Supabase configuration.");
-      client = window.supabase.createClient(config.url, config.key);
+      if (window.RelayData) {
+        await window.RelayData.ready();
+        client = window.RelayData.client;
+      } else {
+        client = window.supabase.createClient(config.url, config.key);
+      }
+      if (!client) throw new Error("Could not initialize Relay storage.");
       const { data, error } = await client.auth.getSession();
       if (error) throw error;
       renderUser(data.session?.user || null);
@@ -116,27 +122,64 @@
     try {
       if (mode === "signup") {
         const fullName = String(data.get("full_name") || "").trim();
-        const result = await client.auth.signUp({
-          email, password,
-          options: { data: { full_name: fullName } }
-        });
+        const guestUser = currentUser?.is_anonymous;
+        let result;
+        if (guestUser) {
+          // Link credentials to the current guest identity so its saved chats keep the same owner_id.
+          result = await client.auth.updateUser({
+            email, password, data: { full_name: fullName }
+          });
+        } else {
+          result = await client.auth.signUp({
+            email, password,
+            options: { data: { full_name: fullName } }
+          });
+        }
         if (result.error) throw result.error;
-        if (!result.data.session) {
+        if (guestUser) {
+          renderUser(result.data.user);
+          showMessage("Your guest workspace is now linked to your account. Confirm your email if prompted.");
+        } else if (!result.data.session) {
           showMessage("Account created. Check your email for the confirmation link, then return here to sign in.");
         } else {
           renderUser(result.data.user);
           showMessage("Account created and signed in.");
         }
       } else {
+        const guestChats = currentUser?.is_anonymous && window.RelayData
+          ? await window.RelayData.exportCurrentConversations() : [];
         const result = await client.auth.signInWithPassword({ email, password });
         if (result.error) throw result.error;
+        if (guestChats.length && window.RelayData) {
+          await window.RelayData.importConversations(guestChats);
+          window.dispatchEvent(new CustomEvent("relay:cloud-history-imported"));
+        }
         renderUser(result.data.user);
-        showMessage("Signed in successfully.");
+        showMessage(guestChats.length
+          ? "Signed in. Your guest conversations were copied into this account."
+          : "Signed in successfully.");
       }
     } catch (error) {
       showMessage(error.message || "Authentication failed. Please try again.", true);
     } finally {
       submit.disabled = false;
+    }
+  });
+
+  deleteChats.addEventListener("click", async () => {
+    if (!client || !window.RelayData) return;
+    if (!window.confirm("Permanently delete all conversations saved in this Relay workspace? This cannot be undone.")) return;
+    deleteChats.disabled = true;
+    showMessage("Deleting saved conversations…");
+    try {
+      await window.RelayData.deleteAllConversations();
+      localStorage.removeItem("relay-conversations-v2");
+      window.dispatchEvent(new CustomEvent("relay:delete-local-history"));
+      showMessage("Saved conversations deleted.");
+    } catch (error) {
+      showMessage(error.message || "Could not delete saved conversations.", true);
+    } finally {
+      deleteChats.disabled = false;
     }
   });
 
