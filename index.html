@@ -24,8 +24,9 @@
     @media (prefers-reduced-motion: reduce) { .top-actions .nav-action, .top-actions .nav-action::before { transition:none; } .top-actions .nav-action:hover { transform:none; } }
   </style>
 
-  <script src="script.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="relay-data.js" defer></script>
+  <script src="script.js" defer></script>
   <script src="auth.js" defer></script>
   <script>
     // Remove an accidental standalone "/n" text node if one is present at the top of the page.
@@ -129,6 +130,9 @@
 
         <p class="disclaimer">
           You’re in control. Nothing is sent without your approval.
+        </p>
+        <p class="muted" style="font-size:10px;line-height:1.6;margin-top:8px">
+          Guest mode is available without signing up. To keep your conversations available across visits, Relay saves chat messages to your private workspace. Usage analytics record activity counts and feature type, not message text. You can delete saved chats from Account settings. Guest history is tied to this browser session and may be lost if browser data is cleared.
         </p>
       </div>
     </main>
