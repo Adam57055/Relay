@@ -196,11 +196,6 @@ document.querySelectorAll("[data-prompt]").forEach(button=>button.addEventListen
 $("#composer").addEventListener("submit",async event=>{
   event.preventDefault();const prompt=input.value.trim();if(!prompt||isSending)return;
   thread.hidden=true;
-  if (!localStorage.getItem("relay-activated-before")) {
-    localStorage.setItem("relay-activated-before", "1");
-    window.RelayData?.track("agent_activated");
-  }
-  window.RelayData?.track("feature_used", { mode: researchMode ? "research" : "draft" });
   currentConversation.push({id:crypto.randomUUID(),role:"user",text:prompt});appendMessage("user",prompt);input.value="";setBusy(true);status.textContent="Relay is working…";
   const pending=appendMessage("assistant",researchMode?"Researching your request and checking available sources…":"Preparing your response…");
   try{
@@ -211,7 +206,16 @@ $("#composer").addEventListener("submit",async event=>{
     const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||`Relay request failed (${response.status}).`);
     if(typeof result.text!=="string"||!result.text.trim())throw new Error("Relay returned an empty response.");
     pending.remove();currentConversation.push({id:crypto.randomUUID(),role:"assistant",text:result.text,sources:Array.isArray(result.sources)?result.sources:[]});
-    appendMessage("assistant",result.text,result.sources||[]);window.RelayData?.track("conversation_completed");if(currentTitle==="New conversation")currentTitle=titleFrom(prompt);saveActive();context.textContent=currentTitle;
+    appendMessage("assistant",result.text,result.sources||[]);
+    const visitorId = window.RelayData?.user?.id || "local";
+    const activationKey = "relay-activated-before:" + visitorId;
+    if (!localStorage.getItem(activationKey)) {
+      localStorage.setItem(activationKey, "1");
+      window.RelayData?.track("agent_activated");
+    }
+    window.RelayData?.track("feature_used", { mode: researchMode ? "research" : "draft" });
+    window.RelayData?.track("conversation_completed");
+    if(currentTitle==="New conversation")currentTitle=titleFrom(prompt);saveActive();context.textContent=currentTitle;
   }catch(error){pending.remove();appendMessage("assistant","Relay request failed: "+(error.message||"Please try again."));status.textContent="Request failed"}
   finally{setBusy(false);input.focus()}
 });
