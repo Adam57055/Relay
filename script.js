@@ -246,6 +246,7 @@ if (window.RelayData) {
         (chat.messages || []).forEach(message => { if (!message.id) message.id = crypto.randomUUID(); });
         window.RelayData.saveConversation(chat).catch(error => console.warn("[Relay migration]", error.message));
       });
+      persist();
     }
   }).catch(error => console.warn("[Relay cloud history]", error.message));
 }
