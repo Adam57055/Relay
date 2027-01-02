@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relay · Founder traction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;font-family:"Roboto Mono",monospace;background:#100f0e;color:#f8eee5}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#100f0e}
+    main{width:min(1040px,calc(100% - 36px));margin:0 auto;padding:34px 0 70px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid #38312c;padding-bottom:20px}
+    a{color:#ffad79;text-decoration:none}h1{font-size:clamp(24px,4vw,38px);margin:42px 0 8px}
+    p{color:#bdb1a8;line-height:1.7;font-size:12px}.eyebrow{color:#ffad79;font-size:10px;letter-spacing:.1em}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:28px 0}
+    .metric{border:1px solid #38312c;background:#191715;border-radius:10px;padding:18px;min-height:130px}
+    .metric span{display:block;color:#bdb1a8;font-size:10px;line-height:1.5}.metric strong{display:block;font-size:32px;margin-top:18px}
+    button{border:1px solid #ff9a59;background:#ff873d;color:#190d06;border-radius:7px;padding:10px 14px;font:600 11px "Roboto Mono",monospace;cursor:pointer}
+    input{display:block;width:min(360px,100%);padding:12px;margin:8px 0 14px;background:#191715;border:1px solid #514034;border-radius:7px;color:#fff;font:12px "Roboto Mono",monospace}
+    #login{margin-top:24px;padding:22px;border:1px solid #38312c;border-radius:10px;max-width:430px}
+    #dashboard[hidden],#login[hidden]{display:none}.note{padding:14px;border-left:2px solid #ff873d;background:#191715}
+    @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}header{align-items:flex-start;flex-direction:column}}
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="traction.js"></script>
+</head>
+<body>
+<main>
+  <header><div><span class="eyebrow">MARKETIFY AI / RELAY</span><div style="margin-top:8px">Founder analytics</div></div><a href="index.html">← Return to Relay</a></header>
+  <section id="login">
+    <h2>Founder sign in</h2>
+    <p>This dashboard is private. Only the account configured as RELAY_ADMIN_EMAIL can view aggregate usage.</p>
+    <form id="login-form">
+      <label class="eyebrow" for="email">EMAIL</label><input id="email" type="email" autocomplete="username" required>
+      <label class="eyebrow" for="password">PASSWORD</label><input id="password" type="password" autocomplete="current-password" required>
+      <button type="submit">Sign in</button>
+    </form>
+    <p id="status" role="status"></p>
+  </section>
+  <section id="dashboard" hidden>
+    <p class="eyebrow">LAST 30 DAYS / AGGREGATE PRODUCT SIGNALS</p>
+    <h1>Is Relay getting used?</h1>
+    <p>These metrics count distinct Supabase guest or permanent identities. They are product-use signals, not paying customers or proof of product-market fit.</p>
+    <div class="grid">
+      <article class="metric"><span>Unique visitors</span><strong id="visitors">—</strong></article>
+      <article class="metric"><span>Activated visitors<br>(sent a first message)</span><strong id="activated">—</strong></article>
+      <article class="metric"><span>Returning visitors</span><strong id="returning">—</strong></article>
+      <article class="metric"><span>Completed conversations</span><strong id="completed">—</strong></article>
+      <article class="metric"><span>Activation rate</span><strong id="rate">—</strong></article>
+      <article class="metric"><span>Research mode uses</span><strong id="research">—</strong></article>
+      <article class="metric"><span>Draft mode uses</span><strong id="draft">—</strong></article>
+      <article class="metric"><span>Measurement window</span><strong>30d</strong></article>
+    </div>
+    <p class="note">A visitor is counted by their Supabase identity. Guest identities may not survive cleared browser data or a different device. Do not describe visitors as customers; track real business conversations, trials, retention, and paid conversions separately.</p>
+    <p id="refresh-status" role="status"></p><button id="refresh">Refresh metrics</button> <button id="logout" type="button">Sign out</button>
+  </section>
+</main>
+</body>
+</html>
