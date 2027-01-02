@@ -47,7 +47,8 @@
   function renderUser(user) {
     currentUser = user || null;
     const profileLabel = document.querySelector("#relay-profile-label");
-    if (profileLabel) profileLabel.textContent = user
+    const isPermanentUser = !!user && !user.is_anonymous;
+    if (profileLabel) profileLabel.textContent = isPermanentUser
       ? (user.user_metadata?.full_name || user.email || "Account")
       : "guest";
     document.querySelectorAll("[data-account-open]").forEach(button => {
