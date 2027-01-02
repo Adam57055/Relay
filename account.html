@@ -90,6 +90,7 @@
           <label class="consent" id="consent-row" hidden><input id="terms-consent" type="checkbox"><span>I agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a> and acknowledge the <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label><p class="consent-error" id="consent-error" aria-live="polite"></p>
           <button class="primary" id="submit-button" type="submit">SIGN IN ↗</button>
           <p class="message" id="auth-message" role="status" aria-live="polite">Connect to your Relay workspace.</p>
+          <button type="button" class="primary" id="delete-chats-button" hidden>DELETE SAVED CHATS</button>
         </form>
         <p class="fine">By continuing, you agree to use Relay responsibly. <a href="index.html">Explore Relay</a>.</p>
       </section>
@@ -97,6 +98,7 @@
     <footer><span>© 2026 RELAY</span><span>MAKE YOUR NEXT MOVE COUNT.</span></footer>
   </div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="relay-data.js"></script>
   <script>
     (() => {
       const form = document.querySelector("#auth-form");
@@ -111,6 +113,7 @@
       const consentRow = document.querySelector("#consent-row");
       const consent = document.querySelector("#terms-consent");
       const consentError = document.querySelector("#consent-error");
+      const deleteChatsButton = document.querySelector("#delete-chats-button");
       let mode = "login";
       let client = null;
       let ready = false;
@@ -141,6 +144,21 @@
       loginTab.addEventListener("click", () => setMode("login"));
       signupTab.addEventListener("click", () => setMode("signup"));
 
+      deleteChatsButton.addEventListener("click", async () => {
+        if (!window.RelayData || !window.confirm("Permanently delete all conversations saved in this Relay workspace?")) return;
+        deleteChatsButton.disabled = true;
+        say("Deleting saved conversations…");
+        try {
+          await window.RelayData.deleteAllConversations();
+          localStorage.removeItem("relay-conversations-v2");
+          say("Saved conversations deleted.");
+        } catch (error) {
+          say(error.message || "Could not delete saved conversations.", true);
+        } finally {
+          deleteChatsButton.disabled = false;
+        }
+      });
+
       async function init() {
         submit.disabled = false;
         say("Connecting to secure account service…");
@@ -156,18 +174,21 @@
             throw new Error("Supabase settings are incomplete. Check the Vercel environment variables.");
           }
 
-          client = window.supabase.createClient(config.url, config.key);
+          await window.RelayData?.ready();
+          client = window.RelayData?.client || window.supabase.createClient(config.url, config.key);
           const { data, error } = await client.auth.getSession();
           if (error) throw error;
 
           ready = true;
-          signedIn = Boolean(data.session);
+          signedIn = Boolean(data.session?.user && !data.session.user.is_anonymous);
+          deleteChatsButton.hidden = !data.session;
           submit.disabled = false;
           if (signedIn) {
             submit.textContent = "OPEN WORKSPACE ↗";
             say("You are signed in. Open your Relay workspace.");
           } else {
             setMode(mode);
+            if (data.session?.user?.is_anonymous) say("You are using guest mode. Sign in or create an account to keep your workspace across devices.");
           }
         } catch (error) {
           ready = false;
@@ -202,15 +223,25 @@
         try {
           if (mode === "signup") {
             const fullName = nameInput.value.trim();
-            const { data, error } = await client.auth.signUp({
-              email,
-              password,
-              options: { emailRedirectTo: `${window.location.origin}/account.html`, data: { full_name: fullName, terms_accepted_at: new Date().toISOString(), terms_version: "2026-12-31", privacy_policy_version: "2026-12-31" } }
-            });
-            if (error) throw error;
+            const metadata = {
+              full_name: fullName,
+              terms_accepted_at: new Date().toISOString(),
+              terms_version: "2026-12-31",
+              privacy_policy_version: "2026-12-31"
+            };
+            const { data: current } = await client.auth.getSession();
+            const isGuest = !!current.session?.user?.is_anonymous;
+            const result = isGuest
+              ? await client.auth.updateUser({ email, password, data: metadata })
+              : await client.auth.signUp({
+                  email,
+                  password,
+                  options: { emailRedirectTo: `${window.location.origin}/account.html`, data: metadata }
+                });
+            if (result.error) throw result.error;
 
-            if (data.session) {
-              say("Account created. Opening your workspace…");
+            if (isGuest || result.data.session) {
+              say("Account created or linked. Opening your workspace…");
               location.href = "dashboard.html";
             } else {
               setMode("login");
@@ -219,9 +250,14 @@
               say("Account created. Check your email for the confirmation link, then sign in.");
             }
           } else {
+            const guestChats = window.RelayData
+              ? await window.RelayData.exportCurrentConversations() : [];
             const { data, error } = await client.auth.signInWithPassword({ email, password });
             if (error) throw error;
             if (!data.session) throw new Error("Sign-in did not return a session. Please try again.");
+            if (guestChats.length && window.RelayData) {
+              await window.RelayData.importConversations(guestChats);
+            }
             say("Signed in. Opening your workspace…");
             location.href = "dashboard.html";
           }
