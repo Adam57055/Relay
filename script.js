@@ -18,14 +18,14 @@ const input = $("#message");
 const context = $("#chat-context");
 const status = $("#save-status");
 const dialog = $("#preview");
-const modeButton = $("#mode");
+const modeSelect = $("#mode-select");
 const STORAGE_KEY = "relay-conversations-v2";
 let conversations = readStore();
 let activeId = null;
 let currentConversation = [];
 let currentTitle = "New conversation";
 let isSending = false;
-let researchMode = modeButton.getAttribute("aria-pressed") === "true";
+let currentMode = modeSelect.value || "executive";
 
 async function getRelayAccessToken() {
   try { return await window.RelayData?.ensureSession() || null; }
@@ -197,12 +197,12 @@ $("#composer").addEventListener("submit",async event=>{
   event.preventDefault();const prompt=input.value.trim();if(!prompt||isSending)return;
   thread.hidden=true;
   currentConversation.push({id:crypto.randomUUID(),role:"user",text:prompt});appendMessage("user",prompt);input.value="";setBusy(true);status.textContent="Relay is working…";
-  const pending=appendMessage("assistant",researchMode?"Researching your request and checking available sources…":"Preparing your response…");
+  const pending=appendMessage("assistant",currentMode==="research"?"Researching your request and checking available sources…":currentMode==="executive"?"Reviewing the business situation and prioritizing the next move…":currentMode==="sales"?"Building a sales approach…":currentMode==="negotiation"?"Preparing a negotiation strategy…":"Preparing your response…");
   try{
     const accessToken = await getRelayAccessToken();
     const requestHeaders = {"Content-Type":"application/json"};
     if (accessToken) requestHeaders.Authorization = "Bearer " + accessToken;
-    const response=await fetch("/api/chat",{method:"POST",headers:requestHeaders,body:JSON.stringify({message:prompt,mode:researchMode?"research":"draft",history:currentConversation.slice(0,-1).slice(-12)})});
+    const response=await fetch("/api/chat",{method:"POST",headers:requestHeaders,body:JSON.stringify({message:prompt,mode:currentMode,history:currentConversation.slice(0,-1).slice(-12)})});
     const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||`Relay request failed (${response.status}).`);
     if(typeof result.text!=="string"||!result.text.trim())throw new Error("Relay returned an empty response.");
     pending.remove();currentConversation.push({id:crypto.randomUUID(),role:"assistant",text:result.text,sources:Array.isArray(result.sources)?result.sources:[]});
@@ -213,13 +213,13 @@ $("#composer").addEventListener("submit",async event=>{
       localStorage.setItem(activationKey, "1");
       window.RelayData?.track("agent_activated");
     }
-    window.RelayData?.track("feature_used", { mode: researchMode ? "research" : "draft" });
+    window.RelayData?.track("feature_used", { mode: currentMode });
     window.RelayData?.track("conversation_completed");
     if(currentTitle==="New conversation")currentTitle=titleFrom(prompt);saveActive();context.textContent=currentTitle;
   }catch(error){pending.remove();appendMessage("assistant","Relay request failed: "+(error.message||"Please try again."));status.textContent="Request failed"}
   finally{setBusy(false);input.focus()}
 });
-modeButton.addEventListener("click",()=>{researchMode=!researchMode;modeButton.setAttribute("aria-pressed",String(researchMode));$("#mode-label").textContent=researchMode?"Research mode":"Draft mode";status.textContent=researchMode?"Web research enabled":"Draft mode enabled"});
+modeSelect.addEventListener("change",()=>{currentMode=modeSelect.value;const labels={research:"Research mode selected",draft:"Draft mode selected",sales:"Sales mode selected",negotiation:"Negotiation mode selected",executive:"Executive mode selected"};status.textContent=labels[currentMode]||"Mode updated"});
 const refineButton = $("#refine");
 if (refineButton) {
   refineButton.addEventListener("click", () => {
