@@ -95,11 +95,7 @@ create policy "Owners can delete their messages" on public.relay_messages
 drop policy if exists "Visitors can submit their own events" on public.relay_events;
 create policy "Visitors can submit their own events" on public.relay_events
   for insert to authenticated with check ((select auth.uid()) = visitor_id);
-drop policy if exists "Visitors can read their own events" on public.relay_events;
-create policy "Visitors can read their own events" on public.relay_events
-  for select to authenticated using ((select auth.uid()) = visitor_id);
-
 grant select, insert, update, delete on public.relay_conversations to authenticated;
 grant select, insert, update, delete on public.relay_messages to authenticated;
-grant insert, select on public.relay_events to authenticated;
+grant insert on public.relay_events to authenticated;
 grant usage, select on sequence public.relay_events_id_seq to authenticated;
