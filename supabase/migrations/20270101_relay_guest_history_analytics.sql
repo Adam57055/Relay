@@ -75,8 +75,17 @@ create policy "Owners can create their messages" on public.relay_messages
   );
 drop policy if exists "Owners can update their messages" on public.relay_messages;
 create policy "Owners can update their messages" on public.relay_messages
-  for update to authenticated using ((select auth.uid()) = owner_id)
-  with check ((select auth.uid()) = owner_id);
+  for update to authenticated using (
+    (select auth.uid()) = owner_id and exists (
+      select 1 from public.relay_conversations c
+      where c.id = conversation_id and c.owner_id = (select auth.uid())
+    )
+  ) with check (
+    (select auth.uid()) = owner_id and exists (
+      select 1 from public.relay_conversations c
+      where c.id = conversation_id and c.owner_id = (select auth.uid())
+    )
+  );
 drop policy if exists "Owners can delete their messages" on public.relay_messages;
 create policy "Owners can delete their messages" on public.relay_messages
   for delete to authenticated using ((select auth.uid()) = owner_id);
