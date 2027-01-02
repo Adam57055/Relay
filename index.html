@@ -28,6 +28,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="auth.js" defer></script>
   <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script>
     // Remove an accidental standalone "/n" text node if one is present at the top of the page.
     document.addEventListener("DOMContentLoaded", () => {
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
