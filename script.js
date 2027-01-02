@@ -27,23 +27,10 @@ let currentTitle = "New conversation";
 let isSending = false;
 let researchMode = modeButton.getAttribute("aria-pressed") === "true";
 
-let relaySupabasePromise = null;
 async function getRelayAccessToken() {
-  try {
-    if (!window.supabase?.createClient) return null;
-    if (!relaySupabasePromise) relaySupabasePromise = (async () => {
-      const response = await fetch('/api/supabase-config', { cache: 'no-store' });
-      const config = await response.json().catch(() => ({}));
-      if (!response.ok || !config.url || !config.key) return null;
-      return window.supabase.createClient(config.url, config.key);
-    })();
-    const client = await relaySupabasePromise;
-    if (!client) return null;
-    const { data, error } = await client.auth.getSession();
-    if (error) return null;
-    return data.session?.access_token || null;
-  } catch (error) {
-    console.warn('[Relay memory] Could not read account session:', error.message);
+  try { return await window.RelayData?.ensureSession() || null; }
+  catch (error) {
+    console.warn("[Relay storage] Could not establish a guest session:", error.message);
     return null;
   }
 }
@@ -170,9 +157,18 @@ function renderConversation() {
   thread.hidden=currentConversation.length>0;
 }
 function saveActive() {
-  if(!activeId){activeId=String(Date.now());conversations.unshift({id:activeId,title:currentTitle,messages:currentConversation});}
-  const item=conversations.find(c=>c.id===activeId);if(item){item.title=currentTitle;item.messages=currentConversation.slice(-60);}
-  persist();renderSavedChats();
+  if (!activeId || !/^[0-9a-f-]{36}$/i.test(activeId)) activeId = crypto.randomUUID();
+  currentConversation.forEach(message => { if (!message.id) message.id = crypto.randomUUID(); });
+  let item = conversations.find(c => c.id === activeId);
+  if (!item) { item = { id: activeId, title: currentTitle, messages: [] }; conversations.unshift(item); }
+  item.title = currentTitle;
+  item.messages = currentConversation.slice(-60);
+  persist(); renderSavedChats();
+  if (window.RelayData) {
+    window.RelayData.saveConversation(item)
+      .then(() => { status.textContent = "Saved to your Relay workspace"; })
+      .catch(error => { console.warn("[Relay cloud save]", error.message); status.textContent = "Saved in this browser · cloud sync unavailable"; });
+  }
 }
 function openConversation(id) {
   const item=conversations.find(c=>c.id===id);if(!item)return;
@@ -196,7 +192,13 @@ $("#new-chat").addEventListener("click",newConversation);
 document.querySelectorAll("[data-prompt]").forEach(button=>button.addEventListener("click",()=>{input.value=button.dataset.prompt;input.focus()}));
 $("#composer").addEventListener("submit",async event=>{
   event.preventDefault();const prompt=input.value.trim();if(!prompt||isSending)return;
-  thread.hidden=true;currentConversation.push({role:"user",text:prompt});appendMessage("user",prompt);input.value="";setBusy(true);status.textContent="Relay is working…";
+  thread.hidden=true;
+  if (!localStorage.getItem("relay-activated-before")) {
+    localStorage.setItem("relay-activated-before", "1");
+    window.RelayData?.track("agent_activated");
+  }
+  window.RelayData?.track("feature_used", { mode: researchMode ? "research" : "draft" });
+  currentConversation.push({id:crypto.randomUUID(),role:"user",text:prompt});appendMessage("user",prompt);input.value="";setBusy(true);status.textContent="Relay is working…";
   const pending=appendMessage("assistant",researchMode?"Researching your request and checking available sources…":"Preparing your response…");
   try{
     const accessToken = await getRelayAccessToken();
@@ -205,8 +207,8 @@ $("#composer").addEventListener("submit",async event=>{
     const response=await fetch("/api/chat",{method:"POST",headers:requestHeaders,body:JSON.stringify({message:prompt,mode:researchMode?"research":"draft",history:currentConversation.slice(0,-1).slice(-12)})});
     const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||`Relay request failed (${response.status}).`);
     if(typeof result.text!=="string"||!result.text.trim())throw new Error("Relay returned an empty response.");
-    pending.remove();currentConversation.push({role:"assistant",text:result.text,sources:Array.isArray(result.sources)?result.sources:[]});
-    appendMessage("assistant",result.text,result.sources||[]);if(currentTitle==="New conversation")currentTitle=titleFrom(prompt);saveActive();context.textContent=currentTitle;
+    pending.remove();currentConversation.push({id:crypto.randomUUID(),role:"assistant",text:result.text,sources:Array.isArray(result.sources)?result.sources:[]});
+    appendMessage("assistant",result.text,result.sources||[]);window.RelayData?.track("conversation_completed");if(currentTitle==="New conversation")currentTitle=titleFrom(prompt);saveActive();context.textContent=currentTitle;
   }catch(error){pending.remove();appendMessage("assistant","Relay request failed: "+(error.message||"Please try again."));status.textContent="Request failed"}
   finally{setBusy(false);input.focus()}
 });
@@ -230,5 +232,26 @@ if (viewEvidenceButton) {
 }
 $("#share").addEventListener("click",async()=>{const text=[currentTitle,...currentConversation.map(m=>(m.role==="user"?"You: ":"Relay: ")+m.text)].join("\n\n");try{await navigator.clipboard.writeText(text);status.textContent="Conversation copied"}catch{$("#preview-title").textContent="Copy conversation";$("#preview-body").textContent=text;dialog.showModal()}});
 renderSavedChats();renderConversation();
+if (window.RelayData) {
+  window.RelayData.loadConversations().then(cloudChats => {
+    if (!Array.isArray(cloudChats)) return;
+    if (cloudChats.length) {
+      conversations = cloudChats;
+      persist();
+      renderSavedChats();
+      if (!activeId && currentConversation.length === 0) renderConversation();
+    } else if (conversations.length) {
+      conversations.forEach(chat => {
+        if (!/^[0-9a-f-]{36}$/i.test(chat.id)) chat.id = crypto.randomUUID();
+        (chat.messages || []).forEach(message => { if (!message.id) message.id = crypto.randomUUID(); });
+        window.RelayData.saveConversation(chat).catch(error => console.warn("[Relay migration]", error.message));
+      });
+    }
+  }).catch(error => console.warn("[Relay cloud history]", error.message));
+}
+document.addEventListener("relay:delete-local-history", () => {
+  conversations = []; activeId = null; currentConversation = [];
+  persist(); renderSavedChats(); renderConversation();
+});
 const composePrompt = new URLSearchParams(location.search).get("compose");
 if (composePrompt) { input.value = composePrompt; input.focus(); }
