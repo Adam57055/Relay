@@ -120,17 +120,29 @@
             required></textarea>
 
           <div class="compose-actions">
-            <label class="mode-picker" for="mode-select">
-              <span aria-hidden="true">✦</span>
+            <div class="mode-picker" id="mode-picker">
+              <span class="mode-spark" aria-hidden="true">✦</span>
               <span class="mode-caption">MODE</span>
-              <select id="mode-select" aria-label="Choose Relay mode">
+              <select id="mode-select" class="mode-native" aria-label="Choose Relay mode" tabindex="-1" aria-hidden="true">
                 <option value="research">Research</option>
                 <option value="draft">Draft</option>
                 <option value="sales">Sales</option>
                 <option value="negotiation">Negotiation</option>
                 <option value="executive" selected>Executive · CEO 2.0</option>
               </select>
-            </label>
+              <button type="button" class="mode-trigger" id="mode-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="mode-menu">
+                <span class="mode-current" id="mode-current">Executive <em>CEO 2.0</em></span>
+                <span class="mode-chevron" aria-hidden="true">⌄</span>
+              </button>
+              <div class="mode-menu" id="mode-menu" role="listbox" aria-label="Relay operating modes" hidden>
+                <div class="mode-menu-heading">CHOOSE AN OPERATING MODE</div>
+                <button type="button" class="mode-option" role="option" data-mode="research" aria-selected="false"><span class="mode-option-icon">⌕</span><span><strong>Research</strong><small>Find and verify information</small></span></button>
+                <button type="button" class="mode-option" role="option" data-mode="draft" aria-selected="false"><span class="mode-option-icon">✎</span><span><strong>Draft</strong><small>Create polished business content</small></span></button>
+                <button type="button" class="mode-option" role="option" data-mode="sales" aria-selected="false"><span class="mode-option-icon">↗</span><span><strong>Sales</strong><small>Build pipeline and win customers</small></span></button>
+                <button type="button" class="mode-option" role="option" data-mode="negotiation" aria-selected="false"><span class="mode-option-icon">⇄</span><span><strong>Negotiation</strong><small>Protect value and reach agreements</small></span></button>
+                <button type="button" class="mode-option mode-option-executive" role="option" data-mode="executive" aria-selected="true"><span class="mode-option-icon">✦</span><span><strong>Executive <b>CEO 2.0</b></strong><small>Run the business with strategic focus</small></span><span class="mode-check">✓</span></button>
+              </div>
+            </div>
 
             <button class="light send" type="submit" aria-label="Send message">↑</button>
           </div>
