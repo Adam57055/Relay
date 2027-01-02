@@ -121,6 +121,27 @@
     return true;
   }
 
+  async function exportCurrentConversations() {
+    return await loadConversations() || [];
+  }
+
+  async function importConversations(chats) {
+    if (!Array.isArray(chats)) return;
+    for (const chat of chats) {
+      const migrated = {
+        id: crypto.randomUUID(),
+        title: String(chat.title || "Imported conversation").slice(0, 120),
+        messages: (chat.messages || []).map(message => ({
+          id: crypto.randomUUID(),
+          role: message.role,
+          text: String(message.text || "").slice(0, 20000),
+          sources: Array.isArray(message.sources) ? message.sources : []
+        }))
+      };
+      await saveConversation(migrated);
+    }
+  }
+
   async function deleteAllConversations() {
     const client = await ready();
     if (!client || !state.user?.id) throw new Error("Relay storage is unavailable.");
