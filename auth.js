@@ -27,7 +27,8 @@
       </div>
     </form>
     <div class="dialog-actions" style="margin-top:12px">
-      <button type="button" class="close" id="auth-delete-chats" hidden>Delete saved chats</button>\n      <button type="button" class="close" id="auth-signout" hidden>Sign out</button>
+      <button type="button" class="close" id="auth-delete-chats" hidden>Delete saved chats</button>
+      <button type="button" class="close" id="auth-signout" hidden>Sign out</button>
       <button type="button" class="close" id="auth-close">Close</button>
     </div>`;
 
@@ -36,7 +37,8 @@
   const message = dialog.querySelector("#auth-message");
   const submit = dialog.querySelector("#auth-submit");
   const switchButton = dialog.querySelector("#auth-switch");
-  const signout = dialog.querySelector("#auth-signout");\n  const deleteChats = dialog.querySelector("#auth-delete-chats");
+  const signout = dialog.querySelector("#auth-signout");
+  const deleteChats = dialog.querySelector("#auth-delete-chats");
   const description = dialog.querySelector("#auth-description");
 
   function showMessage(text, error = false) {
@@ -46,33 +48,38 @@
 
   function renderUser(user) {
     currentUser = user || null;
-    const profileLabel = document.querySelector("#relay-profile-label");
     const isPermanentUser = !!user && !user.is_anonymous;
+    const profileLabel = document.querySelector("#relay-profile-label");
     if (profileLabel) profileLabel.textContent = isPermanentUser
       ? (user.user_metadata?.full_name || user.email || "Account")
       : "guest";
     document.querySelectorAll("[data-account-open]").forEach(button => {
-      button.textContent = user ? (user.email || "Account") : "Login / Sign up";
-      button.setAttribute("aria-label", user ? "Account settings" : "Login or sign up");
+      button.textContent = isPermanentUser ? (user.email || "Account") : "Login / Sign up";
+      button.setAttribute("aria-label", isPermanentUser ? "Account settings" : "Login or sign up");
     });
     const logoutButton = document.querySelector("#relay-logout");
-    if (logoutButton) logoutButton.hidden = !user;
+    if (logoutButton) logoutButton.hidden = !isPermanentUser;
     const loginLink = document.querySelector("#relay-login");
-    if (loginLink) loginLink.hidden = !!user;
-    if (user) {
+    if (loginLink) loginLink.hidden = isPermanentUser;
+    if (isPermanentUser) {
       dialog.querySelector("#account-title").textContent = "Your Relay account";
       description.textContent = user.email || "You are signed in.";
       form.hidden = true;
       switchButton.hidden = true;
       signout.hidden = false;
+      deleteChats.hidden = false;
       showMessage("Signed in successfully.");
     } else {
       dialog.querySelector("#account-title").textContent = "Welcome to Relay.";
-      description.textContent = "Sign in to your workspace or create an account.";
+      description.textContent = user?.is_anonymous
+        ? "You are using Relay as a guest. Create an account to keep your workspace across devices."
+        : "Sign in to your workspace or create an account.";
       form.hidden = false;
       switchButton.hidden = false;
-      signout.hidden = true;
+      signout.hidden = !user;
+      deleteChats.hidden = !user;
       setMode("login");
+      if (user?.is_anonymous) showMessage("Guest mode is active. You can use Relay without signing up.");
     }
   }
 
