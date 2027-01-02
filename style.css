@@ -314,3 +314,35 @@
   border-color: #a36a50;
   background: #a36a50;
 }
+
+
+/* Mode dropdown */
+.mode-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 38px;
+  padding: 0 11px;
+  border: 1px solid #514641;
+  border-radius: 8px;
+  background: #191817;
+  color: var(--paper);
+}
+.mode-picker > span:first-child { color: #d5a17f; }
+.mode-caption { color: var(--muted); font-size: 9px; letter-spacing: .08em; }
+.mode-picker select {
+  max-width: 180px;
+  padding: 7px 22px 7px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--paper);
+  font-size: 11px;
+  cursor: pointer;
+  box-shadow: none;
+}
+.mode-picker select:focus { outline: none; box-shadow: none; }
+.mode-picker option { color: #f4f3ef; background: #202020; }
+@media (max-width: 680px) {
+  .mode-picker { min-height: 34px; padding-inline: 8px; }
+  .mode-picker select { max-width: 150px; }
+}
